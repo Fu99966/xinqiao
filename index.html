@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="description" content="心桥 · 厌学家庭支持系统 —— 测评、方案、课程、同行社群，陪你家从「拒学」走到「复学」。">
+<title>心桥 · 厌学家庭支持系统</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  /* 小红书风 · 红白灰 · 高对比黑体 */
+  --red:#FF2442; --red-d:#E6203C; --red-soft:#FFF0F2; --red-soft2:#FFE3E8;
+  --bg:#F5F5F7; --card:#FFFFFF;
+  --ink:#111111; --ink2:#555555; --muted:#999999;
+  --line:#F0F0F0; --line2:#E8E8E8;
+  --yellow:#FFDE00; --yellow-d:#FFC400;
+  --green:#06AE56; --green-soft:#E8F8EE;
+  --blue:#337DFF; --blue-soft:#E8F0FE;
+  --orange:#FF8F1F; --orange-soft:#FFF3E0;
+  --purple:#7A5AF8; --purple-soft:#EFE9FF;
+  --danger:#E6203C;
+  --shadow:0 1px 2px rgba(17,17,17,.04),0 8px 24px -6px rgba(17,17,17,.07);
+  --shadow-lg:0 2px 6px rgba(17,17,17,.05),0 20px 44px -10px rgba(17,17,17,.16);
+  --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+}
+html,body{height:100%}
+body{font-family:var(--sans);color:var(--ink);min-height:100vh;overflow:hidden;
+  background:radial-gradient(700px 420px at 12% 8%,#FFE9ED 0%,transparent 55%),radial-gradient(700px 420px at 88% 92%,#FFF3E2 0%,transparent 55%),#E9E9EB;
+  display:flex;align-items:center;justify-content:center}
+button{font-family:inherit;border:none;background:none;cursor:pointer;color:inherit}
+input,textarea,select{font-family:inherit;outline:none}
+:focus-visible{outline:2.5px solid var(--red);outline-offset:2px;border-radius:6px}
+::-webkit-scrollbar{display:none}
+.phone{position:relative;width:392px;height:min(852px,96vh);background:var(--bg);border-radius:52px;overflow:hidden;flex:none;
+  box-shadow:0 0 0 11px #1B1B1D,0 0 0 13px #3C3C40,0 50px 100px -30px rgba(20,20,25,.55)}
+.island{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:118px;height:30px;background:#141416;border-radius:20px;z-index:90}
+@media (max-width:480px){body{display:block;overflow:auto}.phone{width:100vw;height:100vh;height:100dvh;border-radius:0;box-shadow:none}.island{display:none}}
+.statusbar{position:absolute;top:0;left:0;right:0;z-index:80;height:52px;display:flex;align-items:flex-end;justify-content:space-between;
+  padding:0 28px 8px;font-size:14.5px;font-weight:700;letter-spacing:.2px;pointer-events:none;color:#111;
+  background:linear-gradient(rgba(245,245,247,.92),rgba(245,245,247,.55) 70%,transparent)}
+.statusbar .s-ics{display:flex;align-items:center;gap:5px}
+.screen{position:absolute;inset:0;padding:58px 0 118px;overflow-y:auto;overscroll-behavior:contain;display:none;background:var(--bg)}
+.screen.active{display:block}
+.s-head{padding:10px 20px 14px;display:flex;align-items:center;justify-content:space-between}
+.s-title{font-size:24px;font-weight:900;letter-spacing:.5px}
+.s-sub{font-size:12.5px;color:var(--muted);margin-top:3px}
+.sec{padding:4px 20px 0;margin-bottom:18px}
+.sec-t{font-size:18px;font-weight:900;margin-bottom:10px;display:flex;align-items:baseline;justify-content:space-between}
+.sec-t small{font-size:12px;color:var(--muted);font-weight:400;cursor:pointer}
+.card{background:var(--card);border-radius:16px;box-shadow:var(--shadow)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;font-weight:700;border-radius:999px;transition:transform .12s,opacity .2s}
+.btn:active{transform:scale(.96)}
+.btn-p{background:var(--red);color:#fff;padding:12px 22px;font-size:14.5px;font-weight:800;box-shadow:0 8px 20px -6px rgba(255,36,66,.55)}
+.btn-g{background:#F2F2F4;color:var(--ink2);padding:11px 18px;font-size:14px}
+.btn-block{width:100%;padding:14px;font-size:15px}
+.pill{font-size:11px;padding:3px 9px;border-radius:999px;background:#F2F2F4;color:var(--ink2);font-weight:600}
+.avatar{border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;flex:none}
+.toast{position:absolute;left:50%;bottom:130px;transform:translateX(-50%) translateY(20px);background:rgba(17,17,17,.92);color:#fff;
+  font-size:13.5px;padding:11px 20px;border-radius:999px;opacity:0;transition:.3s;z-index:120;pointer-events:none;max-width:84%;text-align:center}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.mood-dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{padding:8px 14px;border-radius:999px;background:#F2F2F4;font-size:13px;color:var(--ink2);border:1.5px solid transparent;font-weight:600;transition:.15s;white-space:nowrap;flex:none}
+.chip.on{background:var(--red-soft);color:var(--red);border-color:var(--red)}
+.chip:active{transform:scale(.94)}
+.tabbar{position:absolute;left:0;right:0;bottom:0;z-index:70;height:86px;background:rgba(255,255,255,.96);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+  border-top:1px solid var(--line);display:flex;align-items:flex-start;padding:10px 6px calc(14px + env(safe-area-inset-bottom))}
+.tab-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);padding-top:3px;border-radius:14px;font-weight:600;transition:color .2s}
+.tab-item.on{color:var(--red);font-weight:800}
+.tab-item.on svg{transform:translateY(-1px)}
+.tab-plus{flex:1;display:flex;justify-content:center}
+.tab-plus-btn{width:50px;height:36px;border-radius:12px;margin-top:-2px;color:#111;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(180deg,var(--yellow),var(--yellow-d));border:2.5px solid #fff;
+  box-shadow:0 4px 12px -2px rgba(255,196,0,.6);transition:transform .15s}
+.tab-plus-btn:active{transform:scale(.92)}
+.backdrop{position:absolute;inset:0;background:rgba(17,17,17,.5);opacity:0;pointer-events:none;transition:.28s;z-index:114}
+.backdrop.open{opacity:1;pointer-events:auto}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:115;max-height:84%;background:#fff;border-radius:20px 20px 0 0;
+  padding:10px 20px calc(26px + env(safe-area-inset-bottom));transform:translateY(102%);transition:transform .32s cubic-bezier(.32,.9,.35,1);overflow-y:auto}
+.sheet.open{transform:translateY(0)}
+.sheet-grab{width:40px;height:4.5px;border-radius:99px;background:#E2E2E6;margin:4px auto 14px}
+.sheet-title{font-size:20px;font-weight:900;margin-bottom:14px}
+.qa-row{display:flex;align-items:center;gap:14px;width:100%;padding:15px 6px;border-bottom:1px solid var(--line);text-align:left}
+.qa-row:last-child{border-bottom:none}
+.qa-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none;font-size:19px}
+.qa-t{flex:1;min-width:0}
+.qa-t b{display:block;font-size:15.5px;margin-bottom:2px}
+.qa-t span{font-size:12.5px;color:var(--muted);display:block;line-height:1.5}
+.qa-tm{font-size:10.5px;color:var(--muted);flex:none}
+.subpage{position:absolute;inset:0;z-index:110;background:var(--bg);transform:translateX(100%);transition:transform .34s cubic-bezier(.32,.9,.35,1);display:flex;flex-direction:column}
+.subpage.in{transform:translateX(0)}
+.sub-top{padding:56px 14px 12px;display:flex;align-items:center;gap:8px;flex:none;background:rgba(245,245,247,.96)}
+.sub-top .back{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#fff}
+.sub-t{font-size:16.5px;font-weight:800;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub-body{flex:1;overflow-y:auto;padding:6px 20px 40px;overscroll-behavior:contain}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-bottom:8px}
+.input{width:100%;border:none;background:#F2F2F4;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink)}
+.textarea{width:100%;border:none;background:#F2F2F4;border-radius:12px;padding:12px 14px;font-size:14px;color:var(--ink);resize:none;line-height:1.7}
+.empty{text-align:center;padding:34px 22px}
+.empty h4{font-size:16.5px;font-weight:800;margin:10px 0 6px}
+.empty p{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:16px}
+.s-hint{font-size:12.5px;color:var(--muted);font-weight:600;margin:14px 0 8px}
+/* ---------- 首页 ---------- */
+.hi-row{display:flex;align-items:center;justify-content:space-between;padding:8px 20px 14px}
+.hi-l small{font-size:11.5px;color:var(--muted);font-weight:600;letter-spacing:.5px}
+.hi-l h2{font-size:23px;font-weight:900;margin-top:2px;letter-spacing:.5px}
+.hi-bell{width:40px;height:40px;border-radius:50%;background:#fff;box-shadow:var(--shadow);display:flex;align-items:center;justify-content:center;position:relative}
+.hi-bell i{position:absolute;top:9px;right:10px;width:8px;height:8px;background:var(--red);border-radius:50%;border:1.5px solid #fff}
+.hero-card{margin:0 20px;border-radius:20px;position:relative;overflow:hidden;color:var(--ink);
+  background:linear-gradient(150deg,#FFF6F7 0%,#FFE9ED 60%,#FFE0E7 100%);box-shadow:var(--shadow-lg)}
+.hero-doodle{position:absolute;right:10px;top:14px;width:106px;height:106px;opacity:.95}
+.hero-eyebrow{font-size:10.5px;letter-spacing:2px;margin-bottom:8px;color:var(--red);font-weight:800;padding:22px 20px 0}
+.hero-card h3{font-size:26px;font-weight:900;line-height:1.5;margin:0 20px 10px;max-width:76%;letter-spacing:.5px}
+.hero-card .hl{color:var(--red)}
+.hero-card .desc{font-size:12.5px;line-height:1.85;color:var(--ink2);margin:0 20px 18px;max-width:88%}
+.hero-cta{display:inline-flex;align-items:center;gap:6px;background:var(--red);color:#fff;font-weight:800;font-size:14px;padding:12px 24px;border-radius:999px;box-shadow:0 8px 20px -4px rgba(255,36,66,.5);margin:0 20px}
+.hero-cta:active{transform:scale(.96)}
+.hero-stats{display:flex;margin-top:18px;padding:13px 20px 16px;background:rgba(255,255,255,.65)}
+.hero-stats>div{flex:1;text-align:center}
+.hero-stats b{font-size:18px;font-weight:900;display:block;color:var(--ink)}
+.hero-stats span{font-size:10.5px;color:var(--muted)}
+.today{padding:18px}
+.today-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.today-head b{font-size:15.5px;font-weight:800}
+.mini-bar{height:6px;border-radius:99px;background:#F2F2F4;overflow:hidden;margin:10px 0 14px}
+.mini-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FF7A93,var(--red));transition:width .4s}
+.today-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;color:var(--ink2)}
+.today-foot span{flex:1;min-width:0}
+.grid6{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.g-item{display:flex;flex-direction:column;align-items:center;gap:8px;padding:15px 6px 13px;border-radius:16px;background:#fff;box-shadow:var(--shadow);font-size:12.5px;color:var(--ink);font-weight:600;transition:transform .12s}
+.g-item:active{transform:scale(.94)}
+.g-ic{width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:24px}
+.quote-scroll{display:flex;gap:10px;overflow-x:auto;padding:4px 20px 10px;scroll-snap-type:x mandatory}
+.quote-card{flex:0 0 80%;scroll-snap-align:center;padding:20px 18px 14px;border-radius:16px;background:var(--red-soft);position:relative}
+.quote-card::before{content:"“";position:absolute;top:2px;left:14px;font-size:44px;font-weight:900;color:var(--red);opacity:.28;line-height:1}
+.quote-card p{font-size:14px;line-height:1.9;color:#8A1626;font-weight:600;padding-left:10px}
+.quote-card small{display:block;margin-top:10px;font-size:11px;color:var(--muted);padding-left:10px}
+.course-scroll{display:flex;gap:12px;overflow-x:auto;padding:4px 20px 12px;scroll-snap-type:x mandatory}
+.course-card{flex:0 0 74%;scroll-snap-align:center;border-radius:18px;padding:18px;color:#fff;position:relative;overflow:hidden;text-align:left;transition:transform .18s ease;box-shadow:var(--shadow-lg)}
+.course-card:active{transform:scale(.97)}
+.course-card .c-ic{font-size:26px}
+.course-card h4{font-size:17px;margin:8px 0 6px;font-weight:800}
+.course-card p{font-size:12px;line-height:1.65;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.course-meta{display:flex;gap:8px;margin-top:12px;font-size:11px}
+.course-meta span{background:rgba(255,255,255,.22);padding:4px 10px;border-radius:999px;font-weight:600}
+/* ---------- 计划 ---------- */
+.week-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 20px 12px}
+.w-chip{flex:none;padding:9px 16px;border-radius:999px;background:#fff;font-size:13px;color:var(--ink2);font-weight:700;box-shadow:var(--shadow);transition:.15s}
+.w-chip.on{background:var(--ink);color:#fff}
+.w-chip:active{transform:scale(.94)}
+.plan-card{margin:0 20px 14px;padding:20px}
+.ring-wrap{display:flex;align-items:center;gap:16px;margin-bottom:16px}
+.ring{position:relative;flex:none}
+.ring span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:900}
+.task{display:flex;align-items:flex-start;gap:12px;width:100%;text-align:left;padding:13px 4px;border-bottom:1px solid var(--line)}
+.task:last-child{border-bottom:none}
+.t-check{width:22px;height:22px;border-radius:50%;border:2px solid #D8D8DC;display:flex;align-items:center;justify-content:center;flex:none;font-size:12px;color:#fff;font-weight:900;transition:.15s;margin-top:1px}
+.task.done .t-check{background:var(--red);border-color:var(--red)}
+.task p{font-size:13.5px;line-height:1.65;color:var(--ink);flex:1}
+.task.done p{color:var(--muted);text-decoration:line-through}
+.feed-moods{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.ai-card{margin:0 20px 14px;padding:20px;border-radius:16px;background:var(--red-soft);border:1px solid var(--red-soft2)}
+.ai-card.danger{background:#FFF0F0;border-color:#FFD6D6}
+.ai-badge{display:inline-block;font-size:10.5px;font-weight:800;color:var(--red);background:#fff;padding:4px 10px;border-radius:999px;margin-bottom:10px}
+.ai-card h4{font-size:16px;font-weight:800;margin-bottom:8px}
+.ai-card p{font-size:13px;line-height:1.8;color:var(--ink2);margin-bottom:12px}
+.ai-tips{display:flex;flex-direction:column;gap:8px}
+.ai-tips span{font-size:12.5px;color:var(--ink);background:#fff;border-radius:10px;padding:10px 12px;line-height:1.6;cursor:default}
+.ai-tips span[data-act]{color:var(--red);font-weight:700;cursor:pointer}
+/* ---------- 社区（小红书瀑布流） ---------- */
+.search-pill{display:flex;align-items:center;gap:8px;margin:4px 16px 10px;padding:10px 16px;border-radius:999px;background:#EFEFF1;color:var(--muted);font-size:13.5px;width:calc(100% - 32px);text-align:left}
+.tag-scroll{display:flex;gap:8px;overflow-x:auto;padding:2px 16px 12px}
+.masonry{columns:2;column-gap:9px;padding:2px 16px 10px}
+.post{break-inside:avoid;margin-bottom:9px;background:#fff;border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.cover{position:relative;display:flex;align-items:center;justify-content:center}
+.cover .cv-ic{font-size:42px;filter:drop-shadow(0 4px 8px rgba(0,0,0,.08))}
+.cover .cv-tag{position:absolute;top:8px;left:8px;font-size:10px;font-weight:700;color:#fff;background:rgba(17,17,17,.32);backdrop-filter:blur(4px);padding:3px 8px;border-radius:999px}
+.cover .cv-like{position:absolute;right:8px;bottom:8px;font-size:10.5px;color:#fff;font-weight:700;display:flex;align-items:center;gap:3px;background:rgba(17,17,17,.28);backdrop-filter:blur(4px);padding:3px 8px;border-radius:999px}
+.post-body{padding:10px 11px 11px}
+.post-body h4{font-size:13.5px;font-weight:800;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.post-body .bd{font-size:11.5px;color:var(--muted);line-height:1.6;margin-top:4px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.post-meta{display:flex;align-items:center;gap:6px;margin-top:9px}
+.post-meta .avatar{width:20px;height:20px;font-size:10px}
+.post-meta .nm{font-size:11px;color:var(--ink2);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pf{display:flex;align-items:center;gap:4px;font-size:11.5px;color:var(--ink2);font-weight:600}
+.pf.liked{color:var(--red)}
+.post-head{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.post-head .nm{font-size:13.5px;font-weight:800}
+.post-head .role{font-size:11px;color:var(--muted);margin-top:1px}
+.post-tag{margin-left:auto;font-size:10.5px;font-weight:700;padding:3px 9px;border-radius:999px;flex:none}
+.post-detail .bd{font-size:14px;line-height:1.9;color:var(--ink)}
+.post-detail .post-foot{display:flex;align-items:center;gap:18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.post-foot{display:flex;align-items:center;gap:14px;margin-top:10px}
+.cmt-row{display:flex;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.cmt-row:last-child{border-bottom:none}
+.cmt-row .avatar{width:30px;height:30px;font-size:12px}
+.cmt-main{flex:1;min-width:0}
+.cmt-main b{font-size:12.5px;color:var(--muted);font-weight:700}
+.cmt-main p{font-size:13.5px;line-height:1.7;margin-top:3px}
+.cmt-time{font-size:10.5px;color:var(--muted);margin-top:4px}
+.cmt-bar{flex:none;display:flex;gap:10px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}
+.cmt-bar input{flex:1;background:#F2F2F4;border:none;border-radius:999px;padding:11px 16px;font-size:13.5px}
+.cmt-bar button{color:var(--red);font-weight:800;font-size:14px;padding:0 6px}
+/* ---------- 我的 ---------- */
+.me-card{margin:4px 20px 18px;padding:22px 20px;border-radius:20px;background:#fff;box-shadow:var(--shadow)}
+.me-top{display:flex;align-items:center;gap:14px}
+.me-top .avatar{width:54px;height:54px;font-size:22px}
+.me-top b{font-size:19px;font-weight:900;display:block}
+.me-top span{font-size:12px;color:var(--muted);display:block;margin-top:3px}
+.bridge{display:flex;justify-content:space-between;margin:18px 2px 16px}
+.br-s{flex:1;text-align:center;position:relative}
+.br-s:not(:last-child)::after{content:"";position:absolute;top:11px;left:calc(50% + 14px);width:calc(100% - 28px);height:2px;background:var(--line2)}
+.br-s.on:not(:last-child)::after{background:var(--red)}
+.br-dot{width:24px;height:24px;border-radius:50%;background:#F2F2F4;color:var(--muted);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto}
+.br-s.on .br-dot{background:var(--red);color:#fff}
+.br-lb{font-size:10px;color:var(--muted);margin-top:5px}
+.br-s.on .br-lb{color:var(--ink);font-weight:700}
+.me-stats{display:flex;background:#F8F8FA;border-radius:14px;padding:13px 0}
+.me-stat{flex:1;text-align:center}
+.me-stat b{font-size:17px;font-weight:900;display:block}
+.me-stat span{font-size:10.5px;color:var(--muted)}
+.badge-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 6px;padding:16px 6px}
+.badge{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);text-align:center}
+.badge .b-ic{width:42px;height:42px;border-radius:50%;background:#F2F2F4;display:flex;align-items:center;justify-content:center;font-size:19px;filter:grayscale(1);opacity:.55}
+.badge.got{color:var(--ink);font-weight:700}
+.badge.got .b-ic{background:var(--red-soft);filter:none;opacity:1;box-shadow:0 4px 12px -4px rgba(255,36,66,.4)}
+.menu{margin:0 20px 16px;overflow:hidden}
+.m-row{display:flex;align-items:center;gap:12px;width:100%;padding:15px 16px;border-bottom:1px solid var(--line);background:#fff;text-align:left;font-size:14.5px;font-weight:600}
+.m-row:last-child{border-bottom:none}
+.m-ic{width:32px;height:32px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:16px;flex:none}
+.m-val{margin-left:auto;font-size:12px;color:var(--muted);font-weight:500;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-row em{font-style:normal;color:#C8C8CC;font-size:17px;font-weight:400}
+.dc{font-size:11.5px;color:var(--muted);line-height:1.8;margin:0 20px 14px;padding:14px 16px;border-radius:14px;background:#F2F2F4}
+.dc b{color:var(--ink2)}
+.ver{text-align:center;font-size:11px;color:#C0C0C4;padding-bottom:8px}
+/* ---------- 测评 ---------- */
+.q-progress{height:6px;border-radius:99px;background:#EDEDEF;overflow:hidden;margin:6px 0 14px}
+.q-progress i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#FF7A93,var(--red));transition:width .4s}
+.q-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:var(--muted);font-weight:700}
+.q-dim{background:#fff;padding:4px 10px;border-radius:999px;box-shadow:var(--shadow)}
+.q-card{background:#fff;border-radius:18px;padding:22px 20px;box-shadow:var(--shadow);margin-bottom:18px}
+.q-card h3{font-size:17.5px;font-weight:800;line-height:1.6}
+.opt{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line2);border-radius:14px;padding:14px 16px;font-size:13.5px;line-height:1.6;margin-bottom:10px;transition:.15s;color:var(--ink)}
+.opt:active{transform:scale(.98)}
+.opt.sel{border-color:var(--red);background:var(--red-soft);color:var(--red-d);font-weight:700}
+.opt.correct{border-color:var(--green);background:var(--green-soft);color:#047A3D;font-weight:700}
+.opt.wrong{border-color:var(--red);background:var(--red-soft);color:var(--red-d)}
+.q-nav{display:flex;gap:10px}
+.think{text-align:center;padding:70px 20px}
+.think .brain{font-size:46px;animation:thinkPulse 1.2s ease-in-out infinite}
+@keyframes thinkPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.14)}}
+.think h3{font-size:17px;font-weight:800;margin:16px 0 8px}
+.think p{font-size:13px;color:var(--muted)}
+.rp-type{background:linear-gradient(150deg,#FF5C77,var(--red));border-radius:20px;padding:26px 22px;color:#fff;text-align:center;margin-bottom:14px;box-shadow:0 14px 30px -8px rgba(255,36,66,.5)}
+.rp-type .tp-ic{font-size:40px}
+.rp-type h3{font-size:22px;font-weight:900;margin:10px 0 8px;letter-spacing:1px}
+.rp-type .sev{display:inline-block;font-size:11.5px;font-weight:700;background:rgba(255,255,255,.24);padding:5px 12px;border-radius:999px;margin-bottom:12px}
+.rp-type p{font-size:12.5px;line-height:1.8;opacity:.92;text-align:left}
+.rp-block{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:12px}
+.rp-block>b{font-size:15px;font-weight:800;display:block;margin-bottom:8px}
+.rp-block p{font-size:13px;line-height:1.85;color:var(--ink2)}
+.rp-li{display:flex;gap:9px;font-size:13px;line-height:1.7;color:var(--ink2);padding:5px 0}
+.rp-li i{font-style:normal;color:var(--green);font-weight:900;flex:none}
+/* ---------- 学习 ---------- */
+.lc-card{background:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:14px}
+.lc-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.lc-head b{font-size:15px;font-weight:800;display:block}
+.lc-head span{font-size:11.5px;color:var(--muted);display:block;margin-top:2px}
+.lc-ic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.lesson{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:12px 4px;border-bottom:1px solid var(--line);font-size:13.5px}
+.lesson:last-child{border-bottom:none}
+.ls-play{width:26px;height:26px;border-radius:50%;background:var(--red-soft);color:var(--red);font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:none;font-weight:900}
+.lesson.done .ls-play{background:var(--green-soft);color:var(--green)}
+.lesson span:nth-child(2){flex:1;min-width:0;font-weight:600}
+.lesson.done span:nth-child(2){color:var(--muted)}
+.lesson small{font-size:11px;color:var(--muted);flex:none}
+.ls-title{font-size:19px;font-weight:900;line-height:1.55;margin:4px 0 8px}
+.ls-meta{font-size:12px;color:var(--muted);margin-bottom:14px}
+.lesson-art{background:#fff;border-radius:16px;padding:20px 18px;box-shadow:var(--shadow)}
+.lesson-art p{font-size:13.5px;line-height:2;color:var(--ink);margin-bottom:12px}
+.kp{font-size:13px;line-height:1.8;color:var(--red-d);background:var(--red-soft);border-radius:12px;padding:12px 14px;font-weight:700}
+.ls-quiz{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-top:14px}
+.ls-quiz>b{font-size:14.5px;font-weight:800;display:block;margin-bottom:12px;line-height:1.6}
+.quiz-why{font-size:12.5px;line-height:1.8;color:var(--ink2);background:#F8F8FA;border-radius:12px;padding:12px 14px;margin-top:12px}
+/* ---------- 追踪 ---------- */
+.chart-box{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.legend{display:flex;align-items:center;gap:14px;font-size:11.5px;color:var(--muted);margin-top:10px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px}
+.trk-row{display:flex;align-items:center;gap:10px;padding:10px 2px;font-size:12.5px;color:var(--ink2)}
+.trk-row b{color:var(--ink)}
+.seg{display:flex;background:#F2F2F4;border-radius:12px;padding:4px;gap:4px}
+.seg button{flex:1;padding:9px 4px;border-radius:9px;font-size:12.5px;color:var(--muted);font-weight:700}
+.seg button.on{background:#fff;color:var(--red);box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.range-row{display:flex;align-items:center;gap:12px}
+.range-row input[type=range]{flex:1;accent-color:var(--red)}
+.range-val{width:34px;height:34px;border-radius:50%;background:var(--red-soft);color:var(--red);font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;flex:none}
+/* ---------- 日记 ---------- */
+.diary-item{background:#fff;border-radius:16px;padding:16px;box-shadow:var(--shadow);margin-bottom:12px}
+.diary-item p{font-size:13.5px;line-height:1.85;margin-top:8px}
+.di-top{display:flex;justify-content:space-between;align-items:center}
+.di-date{font-size:13px;font-weight:800}
+.di-top .del{font-size:11.5px;color:var(--muted)}
+.di-moods{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.di-see{font-size:12.5px;color:var(--red-d);background:var(--red-soft);border-radius:10px;padding:10px 12px;line-height:1.7;margin-top:10px}
+/* ---------- 搜索 / 设置 / SOS ---------- */
+.search-box{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:11px 16px;box-shadow:var(--shadow);margin-bottom:6px}
+.search-box input{flex:1;border:none;background:none;font-size:14px}
+.set-t{font-size:13px;color:var(--muted);font-weight:700;margin:18px 4px 8px}
+.sos-hero{background:linear-gradient(150deg,#FF5C77,var(--red));border-radius:20px;padding:26px 22px;color:#fff;margin-bottom:14px;box-shadow:0 14px 30px -8px rgba(255,36,66,.5)}
+.sos-hero h3{font-size:19px;font-weight:900;margin-bottom:8px}
+.sos-hero p{font-size:12.5px;line-height:1.8;opacity:.92}
+.sos-call{display:flex;align-items:center;justify-content:center;gap:8px;background:#111;color:#fff;font-weight:800;font-size:15px;padding:15px;border-radius:16px;margin-bottom:14px}
+.sos-call:active{transform:scale(.97)}
+.ground{background:#fff;border-radius:16px;padding:18px;box-shadow:var(--shadow);margin-bottom:14px}
+.ground>b{font-size:14.5px;font-weight:800;display:block;margin-bottom:10px}
+.g-li{display:flex;gap:12px;align-items:flex-start;padding:9px 0;font-size:13px;line-height:1.7;color:var(--ink2)}
+.g-li i{font-style:normal;width:26px;height:26px;border-radius:50%;background:var(--red-soft);color:var(--red);font-weight:900;display:flex;align-items:center;justify-content:center;flex:none;font-size:12.5px}
+/* ---------- 呼吸 ---------- */
+.breath-ov{position:absolute;inset:0;z-index:118;background:radial-gradient(circle at 50% 42%,#FF5C77 0%,var(--red-d) 55%,#B01229 100%);display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff}
+.breath-ov.open{display:flex}
+.breath-circle{width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.16);border:2.5px solid rgba(255,255,255,.65);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;backdrop-filter:blur(6px)}
+.breath-count{margin-top:26px;font-size:13px;opacity:.9;max-width:76%;text-align:center;line-height:1.7}
+.breath-close{margin-top:36px;background:rgba(255,255,255,.2);border:1.5px solid rgba(255,255,255,.5);color:#fff;font-weight:700;font-size:13.5px;padding:11px 26px;border-radius:999px}
+.breath-tip{position:absolute;bottom:44px;left:30px;right:30px;font-size:11.5px;opacity:.72;line-height:1.8;text-align:center}
+</style>
+</head>
+<body>
+<div class="phone" id="phone">
+  <div class="island"></div>
+  <div class="statusbar">
+    <span id="clock">9:41</span>
+    <span class="s-ics">
+      <svg width="17" height="12" viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="7" width="3" height="5" rx="1"/><rect x="5" y="4.5" width="3" height="7.5" rx="1"/><rect x="10" y="2" width="3" height="10" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1" opacity=".35"/></svg>
+      <svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor"><path d="M8 9.5a1.6 1.6 0 1 1 0 3.2 1.6 1.6 0 0 1 0-3.2ZM8 5.4c1.9 0 3.6.7 4.9 1.9l-1.6 1.7A4.9 4.9 0 0 0 8 7.9c-1.3 0-2.5.5-3.3 1.2L3.1 7.3A6.9 6.9 0 0 1 8 5.4Z" opacity=".9"/><path d="M8 1c2.9 0 5.6 1.2 7.6 3.1L14 5.9A8.7 8.7 0 0 0 8 3.5 8.7 8.7 0 0 0 2 5.9L.4 4.1A10.7 10.7 0 0 1 8 1Z"/></svg>
+      <svg width="26" height="13" viewBox="0 0 26 13" fill="none"><rect x="1" y="1" width="21" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="3" y="3" width="14" height="7" rx="2" fill="currentColor"/><path d="M24 4.5v4a2.2 2.2 0 0 0 0-4Z" fill="currentColor" opacity=".5"/></svg>
+    </span>
+  </div>
+
+  <!-- ========== 首页 ========== -->
+  <section class="screen active" id="scr-home">
+    <div class="hi-row">
+      <div class="hi-l">
+        <small id="hiDate">星期六 · 8月22日</small>
+        <h2 id="hiGreet">早安，同行者</h2>
+      </div>
+      <button class="hi-bell" onclick="openSheet('notify')" aria-label="消息中心">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><i id="bellDot"></i>
+      </button>
+    </div>
+
+    <div class="hero-card">
+      <p class="hero-eyebrow">✦ 心桥 HEARTBRIDGE · 厌学家庭支持系统</p>
+      <div class="hero-doodle" aria-hidden="true"><svg width="106" height="106" viewBox="0 0 120 120" fill="none">
+        <circle cx="95" cy="20" r="9" fill="#FF2442" opacity=".85"/>
+        <path d="M10 82 Q35 42 60 82" stroke="#FF2442" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <path d="M48 82 Q70 52 96 82" stroke="#FF8798" stroke-width="7" stroke-linecap="round" fill="none"/>
+        <rect x="6" y="80" width="94" height="7" rx="3.5" fill="#111"/>
+        <path d="M40 62 l4 0 M74 60 l4 0" stroke="#111" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="40" cy="55" r="7" fill="#fff" stroke="#111" stroke-width="3.5"/>
+        <circle cx="78" cy="55" r="7" fill="#fff" stroke="#111" stroke-width="3.5"/>
+        <path d="M96 40 q6 -8 12 -2" stroke="#FFB800" stroke-width="4" stroke-linecap="round" fill="none"/>
+        <text x="14" y="30" font-size="16">💗</text>
+      </svg></div>
+      <h3>让家成为孩子<br>回得来的那座<span class="hl">桥</span></h3>
+      <p class="desc">测一测 → 生成画像 → 定制方案 → 每日执行反馈 → 周度复盘。一套完整闭环，陪你家从「拒学」走到「复学」。</p>
+      <button class="hero-cta" onclick="openSub('quiz')">开始 16 题测评
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+      <div class="hero-stats">
+        <div><b>500+</b><span>原创文章</span></div>
+        <div><b>1000+</b><span>家庭服务经验</span></div>
+        <div><b>80%</b><span>复学成功率</span></div>
+      </div>
+    </div>
+
+    <div class="sec" style="margin-top:20px">
+      <div class="card today" id="todayCard"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">功能 <small>六步闭环 · 完整支持</small></div>
+      <div class="grid6">
+        <button class="g-item" onclick="openSub('quiz')"><span class="g-ic" style="background:#FFE3E8">🧭</span>成长测评</button>
+        <button class="g-item" onclick="go('plan')"><span class="g-ic" style="background:#E8F8EE">🛡️</span>行动计划</button>
+        <button class="g-item" onclick="openSub('learn')"><span class="g-ic" style="background:#FFF3E0">📚</span>学习中心</button>
+        <button class="g-item" onclick="openSheet('diary')"><span class="g-ic" style="background:#EFE9FF">📔</span>觉察日记</button>
+        <button class="g-item" onclick="openSub('tracking')"><span class="g-ic" style="background:#E8F0FE">📈</span>成长追踪</button>
+        <button class="g-item" onclick="go('community')"><span class="g-ic" style="background:#FFE9EC">🤝</span>家长社群</button>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-left:0;padding-right:0">
+      <div class="sec-t" style="padding:0 20px">每日一句 <small>点卡片收藏 ❤</small></div>
+      <div class="quote-scroll" id="quoteScroll"></div>
+    </div>
+
+    <div class="sec" style="padding-left:0;padding-right:0;padding-bottom:10px">
+      <div class="sec-t" style="padding:0 20px">推荐课程 <small onclick="openSub('learn')">全部 →</small></div>
+      <div class="course-scroll" id="courseScroll"></div>
+    </div>
+  </section>
+
+  <!-- ========== 计划 ========== -->
+  <section class="screen" id="scr-plan">
+    <div class="s-head">
+      <div><div class="s-title">行动计划</div><div class="s-sub">每天 3-5 个小任务 · 打卡 · 晚间反馈 · 明日建议</div></div>
+      <span class="pill" style="background:var(--red-soft);color:var(--red)">4周闭环</span>
+    </div>
+    <div class="week-scroll" id="weekNav"></div>
+    <div id="planRoot"></div>
+  </section>
+
+  <!-- ========== 社区 ========== -->
+  <section class="screen" id="scr-community">
+    <div style="height:6px"></div>
+    <button class="search-pill" onclick="openSub('search')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      搜索同路人的经验…
+    </button>
+    <div class="tag-scroll" id="tagScroll"></div>
+    <div class="masonry" id="feed"></div>
+  </section>
+
+  <!-- ========== 我的 ========== -->
+  <section class="screen" id="scr-me">
+    <div class="s-head"><div class="s-title">我的</div></div>
+    <div class="me-card">
+      <div class="me-top">
+        <span class="avatar" id="meAvatar">同</span>
+        <div><b id="meName">同行者</b><span id="meMeta">加入第 1 天 · 心桥同行中</span></div>
+      </div>
+      <div class="bridge" id="bridgeBox"></div>
+      <div class="me-stats">
+        <div class="me-stat"><b id="stChecks">0</b><span>任务打卡</span></div>
+        <div class="me-stat"><b id="stDiary">0</b><span>觉察日记</span></div>
+        <div class="me-stat"><b id="stPost">0</b><span>社群帖子</span></div>
+        <div class="me-stat"><b id="stBadge">0</b><span>徽章</span></div>
+      </div>
+    </div>
+
+    <div class="sec" style="padding-left:0;padding-right:0">
+      <div class="sec-t" style="padding:0 20px">成长徽章 <small>走得慢，也是在走</small></div>
+      <div class="card" style="margin:0 20px"><div class="badge-grid" id="badgeGrid"></div></div>
+    </div>
+
+    <div class="card menu" id="meMenu"></div>
+
+    <div class="dc">
+      <b>重要声明</b>　心桥基于公开的厌学干预方法论整理，用于家庭自我觉察与学习参考，不能替代专业心理咨询。如有自伤、伤人等紧急情况，请立即拨打 12356 全国心理援助热线，或寻求专业机构介入。
+    </div>
+    <div class="ver">心桥 v3.0 · 让家成为孩子回得来的桥</div>
+  </section>
+
+  <!-- 底部 Tab 栏 -->
+  <nav class="tabbar">
+    <button class="tab-item on" data-tab="home" onclick="go('home')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>首页
+    </button>
+    <button class="tab-item" data-tab="plan" onclick="go('plan')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="17" rx="3"/><path d="M8 2.5v4M16 2.5v4M3 10h18"/><path d="m9 15.5 2 2 4-4.5"/></svg>计划
+    </button>
+    <div class="tab-plus">
+      <button class="tab-plus-btn" onclick="openSheet('actions')" aria-label="记录">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+      </button>
+    </div>
+    <button class="tab-item" data-tab="community" onclick="go('community')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9.5" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.85M15.5 3.15a4 4 0 0 1 0 7.7"/></svg>社区
+    </button>
+    <button class="tab-item" data-tab="me" onclick="go('me')">
+      <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a5 5 0 0 0-5-5H9a5 5 0 0 0-5 5v2"/><circle cx="11.5" cy="7.5" r="4.5"/></svg>我的
+    </button>
+  </nav>
+
+  <!-- 底部弹层 -->
+  <div class="backdrop" id="backdrop" onclick="closeSheet()"></div>
+  <div class="sheet" id="sheet"></div>
+
+  <!-- 子页面容器 -->
+  <div class="subpage" id="sub-quiz">
+    <div class="sub-top"><button class="back" onclick="closeSub('quiz')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">成长测评</span></div>
+    <div class="sub-body" id="quizBody"></div>
+  </div>
+  <div class="subpage" id="sub-learn">
+    <div class="sub-top"><button class="back" onclick="closeSub('learn')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">学习中心</span></div>
+    <div class="sub-body" id="learnBody"></div>
+  </div>
+  <div class="subpage" id="sub-lesson">
+    <div class="sub-top"><button class="back" onclick="closeSub('lesson')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t" id="lessonTopT">课时</span></div>
+    <div class="sub-body" id="lessonBody"></div>
+  </div>
+  <div class="subpage" id="sub-tracking">
+    <div class="sub-top"><button class="back" onclick="closeSub('tracking')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">成长追踪</span></div>
+    <div class="sub-body" id="trackBody"></div>
+  </div>
+  <div class="subpage" id="sub-report">
+    <div class="sub-top"><button class="back" onclick="closeSub('report')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">我的测评报告</span></div>
+    <div class="sub-body" id="reportBody"></div>
+  </div>
+  <div class="subpage" id="sub-diarylist">
+    <div class="sub-top"><button class="back" onclick="closeSub('diarylist')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">我的觉察日记</span>
+      <button class="btn btn-g" style="padding:8px 14px;font-size:12px" onclick="openSheet('diary')">＋ 写一篇</button></div>
+    <div class="sub-body" id="diaryListBody"></div>
+  </div>
+  <div class="subpage" id="sub-search">
+    <div class="sub-top"><button class="back" onclick="closeSub('search')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">搜索</span></div>
+    <div class="sub-body" id="searchBody"></div>
+  </div>
+  <div class="subpage" id="sub-post">
+    <div class="sub-top"><button class="back" onclick="closeSub('post')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">帖子详情</span></div>
+    <div class="sub-body" id="postBody"></div>
+    <div class="cmt-bar" id="cmtBar"></div>
+  </div>
+  <div class="subpage" id="sub-settings">
+    <div class="sub-top"><button class="back" onclick="closeSub('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">设置</span></div>
+    <div class="sub-body" id="setBody"></div>
+  </div>
+  <div class="subpage" id="sub-sos">
+    <div class="sub-top"><button class="back" onclick="closeSub('sos')"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="sub-t">紧急支持</span></div>
+    <div class="sub-body" id="sosBody"></div>
+  </div>
+
+  <!-- 呼吸练习覆盖层 -->
+  <div class="breath-ov" id="breathOv">
+    <div class="breath-circle" id="breathCircle"><span id="breathPhase">准备</span></div>
+    <div class="breath-count" id="breathCount">跟随圆圈的节奏 · 7 秒吸气 · 11 秒呼气</div>
+    <button class="breath-close" onclick="closeBreath()">结束练习</button>
+    <div class="breath-tip">呼气比吸气长，是在告诉身体"现在是安全的"。<br>做完 5 组，再回头看那件让你紧绷的事。</div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+/* =====================================================
+   心桥 · 厌学家庭支持系统（小红书风格版）
+   数据层 / 状态引擎 / 工具层
+   ===================================================== */
+/* ---------- 16 题测评题库（y=类型 v=严重度 f=家庭模式标签） ---------- */
+const QUESTIONS=[
+{d:'孩子特质',q:'面对规则和边界，孩子通常的反应是？',o:[['聪明但常试探规则，会用情绪影响家人决定',{y:'无约束精娃'}],['听话配合，但离开大人指导就不知道做什么',{y:'能力缺失型'}],['对批评或拒绝反应强烈，容易觉得受伤',{y:'高敏感型'}],['对抗明显，常与父母针锋相对',{y:'对抗型'}],['话少、回避，把自己关起来不说话',{y:'退缩型'}],['长时间沉迷手机/游戏，现实生活提不起劲',{y:'手机依赖型'}]]},
+{d:'孩子特质',q:'孩子遇到学业挫折（如考试失利）时的表现更接近？',o:[['无所谓、不在乎，破罐子破摔',{y:'无约束精娃'}],['沮丧但不敢表达，默默承受',{y:'高敏感型'}],['情绪爆发，摔东西或责怪他人',{y:'对抗型'}],['完全回避话题，拒绝谈论学习',{y:'退缩型'}],['转头就去玩游戏，只有游戏能让他投入',{y:'手机依赖型'}],['不知道该怎么办，等家长安排',{y:'能力缺失型'}]]},
+{d:'孩子特质',q:'孩子和同伴、同学的相处状况如何？',o:[['有人际冲突，敏感于别人的评价',{y:'高敏感型'}],['基本独来独往，很少提同学',{y:'退缩型'}],['和同学关系不错，但学业让他受挫',{y:'手机依赖型'}],['在同伴中很受欢迎，就是不想学习',{y:'无约束精娃'}],['朋友少，社交主要靠手机/网络',{y:'手机依赖型'}],['不太清楚，孩子不怎么跟我们交流',{y:'退缩型'}]]},
+{d:'孩子特质',q:'孩子对「上学」这件事目前的抗拒程度？',o:[['偶尔缺席，还能勉强去学校',{v:1}],['频繁请假，去学校像上刑场',{v:2}],['已连续缺课多日/数周',{v:3}],['完全拒学，已休学在家',{v:4}]]},
+{d:'孩子特质',q:'孩子有没有出现以下身体或情绪信号？（选最接近的一项）',o:[['经常说头疼、肚子疼、睡不好',{v:1}],['情绪低落、烦躁，容易哭或发火',{v:1}],['提到学校就恶心、发抖或强烈回避',{v:2}],['以上情况都不明显',{v:0}]]},
+{d:'孩子特质',q:'孩子现在对学习的整体态度？',o:[['「怎么学都学不好」，已经放弃了',{}],['想学但坐不住，没有方法',{}],['成绩曾经不错，后来垮掉的',{}],['从来没有建立过学习兴趣',{}]]},
+{d:'家庭模式',q:'平时家庭里谁说了算，孩子的位置是？',o:[['孩子说了算，经常用情绪「拿捏」全家',{f:'序位颠倒'}],['夫妻说了算，孩子基本没有话语权',{f:'高压管控'}],['表面家长做主，实际总是妥协',{f:'软性失控'}],['家庭里没有明确规则，各管各的',{f:'边界缺失'}]]},
+{d:'家庭模式',q:'您和伴侣在教育理念上的一致性如何？',o:[['经常在孩子面前互相拆台、指责对方',{f:'夫妻失和'}],['表面一致，回家后谁也不理谁',{f:'夫妻失和'}],['基本一致，但偶尔有分歧',{f:'基本一致'}],['很一致，能共同面对问题',{f:'协同良好'}]]},
+{d:'家庭模式',q:'过去一段时间，你们尝试过哪些方法？',o:[['哄过、硬过、妥协过，来回摇摆',{f:'干预摇摆'}],['讲道理、没收手机、断网惩罚',{f:'干预摇摆'}],['请孩子多休息，顺着他的节奏来',{f:'过度迁就'}],['尝试过咨询或学习家庭教育方法',{f:'学习型'}]]},
+{d:'家庭模式',q:'家里平时对孩子的要求和照顾程度更接近？',o:[['包办一切，很少让孩子承担后果',{f:'过度保护'}],['给孩子充分自由，几乎不管',{f:'完全放养'}],['管得很多很细，盯成绩盯得紧',{f:'过度关注学习'}],['有要求有边界，也让孩子承担适龄责任',{f:'适度管教'}]]},
+{d:'家庭模式',q:'当孩子说「我不想去学校」时，你的第一反应通常是？',o:[['马上讲道理、分析利弊',{f:'说教'}],['先哄，不行就吓唬/惩罚',{f:'干预摇摆'}],['心里很慌，嘴上答应，实际偷偷着急',{f:'回避'}],['先了解发生了什么，再一起想办法',{f:'稳定'}]]},
+{d:'家庭模式',q:'孩子出问题前，家里最明显的变化或压力源是？',o:[['搬家/转学，社群关系变动',{f:'环境变动'}],['夫妻关系紧张或长期争吵',{f:'夫妻失和'}],['家里过度聚焦学习，要求越来越严',{f:'过度关注学习'}],['没有明显变化，就是慢慢垮下来的',{f:'缓慢恶化'}]]},
+{d:'问题阶段',q:'孩子厌学/拒学的情况持续多久了？',o:[['两周以内',{}],['两周到两个月',{v:1}],['两个月到半年',{v:2}],['半年以上',{v:3}]]},
+{d:'问题阶段',q:'目前家里最迫切想解决的诉求是？',o:[['让孩子尽快回去上学',{}],['先改善亲子关系，上学其次',{}],['搞清楚孩子到底怎么了',{}],['控制好自己的情绪，别再伤害孩子',{}]]},
+{d:'问题阶段',q:'孩子目前与家庭/外界的连接状态？',o:[['完全不沟通，房门一关一整天',{v:2}],['和家里有限沟通，拒绝谈学校',{v:1}],['能正常交流，但回避学习话题',{}],['愿意和家人聊自己的困扰',{}]]},
+{d:'问题阶段',q:'家庭目前的状态是？',o:[['父母焦虑、互相指责，家里气氛紧绷',{f:'家庭紧绷',v:1}],['父母稳住了一个，另一个还在推',{f:'半稳定'}],['父母已停止催促，学着先稳住',{f:'稳定中'}],['已在专业指导下进行干预',{f:'专业干预'}]]}
+];
+const TYPE_LIB={
+ '无约束精娃':{i:'🎮',c:'#4A7A9E',d:'聪明、反应快、有主见，但缺乏规则意识，习惯用情绪和试探影响家人决策，家庭秩序常被孩子牵动。',r:'家庭边界长期模糊、过度满足，孩子没机会体验「规则是安全的」，反而学会了「闹一闹就有用」。',dir:'重建边界与规则',do:['温和而坚定地说「不」，不解释太多','全家统一规则并写在纸上','让孩子为自己的选择承担后果'],no:['被情绪要挟就妥协','今天严明天松','用物质收买换配合']},
+ '能力缺失型':{i:'🌱',c:'#5E9478',d:'朴实、听话、不惹事，但缺乏独立能力和内在动力，离开大人安排就不知道该做什么。',r:'包办过多、挫折体验太少，「被安排好」久了，孩子失去了自己动手的愿望和能力。',dir:'培养独立与责任',do:['从做家务开始交还责任','把决定权和后果一起交给孩子','练习「让他自己想办法」'],no:['继续包办代替','总替孩子做决定','只盯学习成绩']},
+ '高敏感型':{i:'🌊',c:'#6A8FB5',d:'感受力强、心思细腻，容易被批评和拒绝击垮，耐受力弱，情绪容易放大，「小事变大事」。',r:'家庭过度在意感受、过度保护，孩子没经历过足够的挫折「脱敏」，抗挫力没机会生长。',dir:'提升耐受力与情绪调节',do:['接纳情绪但不过度安抚','循序渐进安排抗挫小任务','帮孩子区分感受和事实'],no:['过度共情强化','躲着一切困难','替他解决全部问题']},
+ '对抗型':{i:'⚔️',c:'#B55A6B',d:'和父母针锋相对，冲突不断，关系里累积了大量情绪债。孩子用对抗保护自己，也在试探边界。',r:'长期权力斗争，父母的评价、管控与前期的失信积累，让孩子觉得「不反抗就被吞掉」。',dir:'修复关系、重建权威',do:['先停火、停止权力斗争','偿还关系「债务」（先认错）','共建约定、守住承诺'],no:['正面硬刚、以暴制暴','赢了孩子、输了关系','在孩子面前夫妻互撕']},
+ '退缩型':{i:'🛡️',c:'#8A7AC2',d:'封闭、回避、沉默，用房间和手机把自己保护起来。不是不在乎，而是怕表达后被否定、被伤害。',r:'曾经的表达被否定、嘲讽或忽视，孩子学会了「闭嘴最安全」，连接的通道逐渐关闭。',dir:'打破封闭、重建连接',do:['停止追问，先修复关系','从非学习的话题开始建立连接','允许沉默，用陪伴代替语言'],no:['破门而入','逼他表态','用「为你好」绑架']},
+ '手机依赖型':{i:'📱',c:'#B9722F',d:'用虚拟世界替代现实中的成就感、归属感和掌控感。孩子不是「成瘾」，而是现实里太失败、太憋屈。',r:'现实学习挫败 + 关系疏离 + 缺乏同伴归属，游戏成了唯一能「赢」的地方。',dir:'修复现实成就感与归属感',do:['在现实里创造「被看见」的机会','修复同伴连接','降低手机权重、提高现实权重'],no:['简单粗暴没收','贴「网瘾」标签','用手机当奖惩工具']}
+};
+const FAMILY_LIB={
+ '序位颠倒':'家庭权力结构颠倒，孩子主导，父母被「拿捏」。第一步是温和地恢复家庭序位。',
+ '高压管控':'管得过紧过死，孩子缺乏自主空间。需要一个「减压窗口」。',
+ '软性失控':'表面家长做主，实际不断妥协。孩子学会「磨一磨就有商量」。',
+ '边界缺失':'家庭规则不清，各管各的。先立规则，再谈教育。',
+ '夫妻失和':'夫妻关系是深层课题，孩子的问题往往是婚姻紧张情绪的承接者。',
+ '基本一致':'理念基本一致，是不错的起点，保持一致性与透明度即可。',
+ '协同良好':'夫妻协同良好，具备较好的干预条件。',
+ '干预摇摆':'方式反复摇摆，孩子已对父母「免疫」。必须先把确定性找回来。',
+ '过度迁就':'过度顺纵，系统缺乏张力。需要学会说「不」。',
+ '学习型':'已在主动学习/求助，方向正确，坚持下去即可。',
+ '过度保护':'包办过多，孩子被养成了「大事不能自理」。',
+ '完全放养':'缺少规则与约束，孩子没有边界感。',
+ '过度关注学习':'焦点全部压在成绩上，窒息感是孩子逃离的直接推力。',
+ '适度管教':'有要求有边界，是相对健康的模式。',
+ '说教':'讲道理是在处理「你的焦虑」，不是孩子的处境。先连接，再引导。',
+ '回避':'嘴上答应、心里着急，孩子能感到你的不安。先处理自己的焦虑。',
+ '稳定':'先了解再行动，是最有力量的第一反应。',
+ '环境变动':'转学/搬家破坏了安全感和连续性，需要时间重建稳定。',
+ '缓慢恶化':'问题是长时间累积的，不是突发事件。同样需要时间去解决。',
+ '家庭紧绷':'家庭气氛高度紧绷，需要先降温，再谈方法。',
+ '半稳定':'尚未完全稳住，仍需自我觉察。',
+ '稳定中':'正在学稳住，方向正确，继续保持。',
+ '专业干预':'已有专业支持，跟随即可，重点关注一致性。'
+};
+const SEVERITY_META=[
+ {max:4,label:'早期信号',c:'#06AE56',tip:'问题尚在早期，此时干预事半功倍：先稳住，再回看，把因果链看清后再行动。'},
+ {max:7,label:'中度关注',c:'#FF8F1F',tip:'已进入需要认真对待的阶段。注意：教育中断是恶化诱因，尽量避免完全停课。'},
+ {max:9,label:'高度预警',c:'#FF2442',tip:'问题已较重，建议尽快寻求专业支持。同时必须停止「摇摆式」干预。'},
+ {max:99,label:'紧急干预',c:'#D6336C',tip:'已接近休学状态，强烈建议专业介入。若有自伤风险请立即拨打 12356。'}
+];
+const WEEK_PLAN=[
+ {name:'第1周 · 稳住',theme:'这个阶段只做一件事：让自己先停下来。',tasks:['写下今天你对孩子说的第一句话，是「指令」还是「关心」','执行「停止摇摆」：不哄、不硬、不威胁，只表达情绪','在觉察日记里记录一次自己的焦虑瞬间，给它命名','和家人同步：本周以「稳定」为主目标，不谈成绩','晚上复盘：我今天帮孩子做的，是为他还是为我自己？']},
+ {name:'第2周 · 回看问题',theme:'用回放的视角，把一次次冲突变成可见的画面。',tasks:['回放一次最近冲突：我说了什么→孩子反应→我的情绪','问自己「我在帮孩子，还是在帮我自己」并写下答案','梳理家庭最核心的问题，用一句话概括','检视干预方式：有没有「哄→硬→妥」循环？','向伴侣分享你的观察，不评判对方，只谈自己']},
+ {name:'第3周 · 开始行动',theme:'从「看得见的问题」入手，一次只改一件事。',tasks:['对照诊断报告，选一个「先做」任务认真完成','坚持一个新规则/新做法，每天记录下来','用「暂停3秒再回应」代替「立刻反应」','为孩子创造一次「被看见」（肯定具体的事）','本周结束，复盘哪些做了、哪些没做到，原因是什么']},
+ {name:'第4周 · 巩固复盘',theme:'把好的做法固化成家庭的习惯，形成自己的节奏。',tasks:['与上周对比，找出 1 个进步点','把「坚持住」的做法写进家庭公约','完成一次家庭复盘会（规则、分工）','结合追踪数据，评估孩子状态的趋势','规划第 2 个四周：接下来的重点是什么？']}
+];
+const TYPE_PLAN={
+ '无约束精娃':['全家开一次「规则共创会」，写下3条边界规则','温和执行一次「说不」，不解释、不妥协','区分「手机时间」并严格执行','设计一次延迟满足训练'],
+ '能力缺失型':['把一件家务正式交给他（洗碗/喂宠物）','把「今天做什么」的决定权交给他一次','逐步增加责任任务量','请孩子教会你一件他擅长的事'],
+ '高敏感型':['今天先接纳情绪，不急着谈事','把一句批评改成「我看到+可以更好」','帮孩子给情绪命名：不是「烦」，是？','让孩子自己处理一次小挫折，不插手'],
+ '对抗型':['停止权力斗争：至少一天不正面冲突','主动对孩子说一次「对不起，这部分是我错了」','建立「家庭公约」代替「家长命令」','邀请孩子参与一次家庭决策'],
+ '退缩型':['把话说到位后，给孩子三小时不打扰','在一个非学习话题上建立连接（游戏/影音/宠物）','邀请孩子做一件事（不强求）','介绍一个同龄伙伴给TA（线下）'],
+ '手机依赖型':['记录孩子每天屏幕时间的真实数据','具体肯定孩子的一个优点（被看见）','制定「屏幕阶梯」：先商量后执行','安排一次「全家无手机」时间']
+};
+/* ---------- 课程（含完整正文 + 随堂测验） ---------- */
+const COURSES=[
+ {id:'c1',title:'看懂厌学',i:'🧭',bg:'linear-gradient(150deg,#FF7A93,#E6203C)',d:'厌学到底是什么、为什么发生，家庭在其中扮演什么角色。',lessons:[
+  {t:'第1课 · 厌学的本质：适应性问题还是疾病？',m:12,body:[
+   '在传统视角里，厌学常常被当作一种「病」：贴标签、做诊断、找药吃。但在这套方法论里，厌学首先是一个适应性问题——孩子的内在系统与学校这个环境之间，发生了匹配失败。',
+   '把厌学「去疾病化」并不是否认痛苦，而是换一个更准确的镜头：疾病的镜头让家长把希望寄托在外部（医院、药物、专家），适应的镜头则把主动权交还家庭——既然是适应问题，就可以通过调整环境、节奏和关系来修复。',
+   '需要警惕的是「教育中断」：长期请假、彻底停学，会让孩子与常态轨道的距离越来越远，复学成本指数级上升。无论多难，都要尽量让孩子与「某种形式的学习/学校连接」保持在线。'],
+   kp:'一句话带走：厌学不是病，是适应问题；主动权在家庭，不在医院。',
+   quiz:{q:'厌学的本质应该被如何对待？',opts:['作为疾病来诊断','作为适应性问题，不医疗化','忽视掉，等等就好'],a:1,why:'去疾病化不是否认痛苦，而是把干预的主动权交还给家庭系统。'}},
+  {t:'第2课 · 厌学因果链：一步步如何形成',m:9,body:[
+   '厌学几乎从来不是某一天爆发的，而是一条长长的因果链：持续的压力（学业/人际/家庭）→ 躯体与情绪信号（肚子疼、失眠、易怒）→ 家庭不当干预（说教、硬压、哄骗）→ 教育中断（请假、休学）→ 自我认同崩塌（「我就是不行」）→ 更深的退缩。',
+   '看清这条链的价值在于：干预点越早，成本越低。在「信号期」接住孩子，一周就够；拖到「中断期」，往往需要数月。',
+   '回看你自己家：链上的哪一环最响？是压力源没断，还是干预方式在火上浇油？找到最响的那一环，就是你接下来四周的切入点。'],
+   kp:'一句话带走：越早干预越省力，先找链条上最响的那一环。',
+   quiz:{q:'哪一条是厌学因果链的典型路径？',opts:['压力→躯体化→不当干预→中断','无压力→直接拒学','突然发生、毫无征兆'],a:0,why:'厌学是累积出来的，所以也能一步步拆回去。'}}]},
+ {id:'c2',title:'稳住自己：父母的功课',i:'🧘',bg:'linear-gradient(150deg,#FFA94D,#E8590C)',d:'孩子的改变始于父母的稳定。停止摇摆，先成为孩子的安全垫。',lessons:[
+  {t:'第1课 · 为什么不能急着「治」孩子',m:6,body:[
+   '孩子拒学的那一刻，几乎所有父母的第一反应都是「做点什么」：讲道理、找方法、送机构。但在系统视角里，孩子的问题往往是家庭系统失衡的结果——急着治孩子，等于给发烧的人拼命量体温。',
+   '先看一个事实：父母是孩子的「情绪气候」。你焦虑，家里就是低气压；你稳定，孩子才有喘息的空间。孩子不会听你说什么，但一定会记住和你在一起时的感受。',
+   '所以这套方法的第一课不是「怎么让孩子回学校」，而是「怎么让自己先停下来」。你稳了，干预才真正开始。'],
+   kp:'一句话带走：孩子的问题，先处理父母的系统，再处理孩子的行为。',
+   quiz:{q:'面对拒学的孩子，第一反应应该是？',opts:['立即讲道理分析利弊','先稳住自己，停止摇摆','没收一切娱乐设备'],a:1,why:'父母是孩子的情绪气候：你稳，孩子才有喘息空间。'}},
+  {t:'第2课 · 停止「哄-硬-妥协」循环',m:8,body:[
+   '大多数家庭都踩过这个循环：孩子不去学校 → 先哄（「就去半天，回来给你买…」）→ 哄不动变硬（没收手机、断网、训斥）→ 孩子崩溃或更对抗 → 父母心软妥协（「那明天再说」）。',
+   '这个循环的隐秘代价是确定性崩塌：孩子发现父母的「不」是可以被哭闹磨掉的，「要求」是随时会撤回的。久而久之，孩子对你的每一句话都不再当真——不是叛逆，是经验教他的。',
+   '停下来的方法不是「只硬不哄」，而是先选一件最小的事，用温和而坚定的方式守住它，守住一周。确定性，是从一件小事开始重建的。'],
+   kp:'一句话带走：摇摆一次，之前的坚持全部清零；先守住最小的一件事。',
+   quiz:{q:'「哄→硬→妥协」循环的最终后果是？',opts:['孩子更信任父母','孩子彻底不再把你的话当真','亲子关系变好'],a:1,why:'孩子发现规则可以被磨穿，确定性就此崩塌。'}},
+  {t:'第3课 · 给情绪命名，别让它驱动反应',m:7,body:[
+   '情绪是信号，不是指令。当你说「这孩子真让我烦」，这个「烦」背后通常藏着更具体的东西：害怕（他这样下去怎么办）、羞耻（亲戚问起我没法说）、无力（我做什么都没用）、或是委屈（我付出这么多）。',
+   '命名的力量在于：模糊的情绪会驱动模糊的行为（发火、唠叨、冷战），清晰的情绪才能被安放。「我很烦」会指向孩子；「我在害怕」则指向自己——而你只能真正改变后者。',
+   '练习：今晚睡前，把今天最激烈的一次情绪写下来，问自己三个问题：我感受到的是什么？它叫什么名字？它想提醒我什么？'],
+   kp:'一句话带走：模糊的情绪伤人，具体的情绪救人。',
+   quiz:{q:'当你感到「烦」时，更接近的真实是？',opts:['孩子确实很烦人','你在害怕失败/失控','情绪没有意义'],a:1,why:'「烦」常是害怕、无力或委屈的伪装，先命名，再安放。'}}]},
+ {id:'c3',title:'走进孩子：六种类型',i:'🌿',bg:'linear-gradient(150deg,#9775FA,#6741D9)',d:'一套方案治不了六种孩子。先分型，再对症。',lessons:[
+  {t:'第1课 · 无约束精娃：边界与规则',m:9,body:[
+   '这类孩子聪明、反应快、有主见，但规则意识薄弱：说好的时间不算数，答应的事转头就反悔，一被限制就用情绪攻击——哭闹、冷战、威胁。',
+   '根源往往不是「孩子坏」，而是家里的边界长期模糊：规则说了不算、算了不执行、执行不一致。孩子在一次次试探中学会了「边界是可以被磨穿的」。',
+   '应对核心是重建边界：规则全家一起定、写下来、不超三条；执行要温和而坚定——不吼、不长篇解释、但也不退。孩子会试探两到三次，扛过去，边界就立住了。'],
+   kp:'一句话带走：边界不是墙，是让孩子感到安全的河床。',
+   quiz:{q:'无约束精娃最需要的是？',opts:['更多的自由和满足','清晰的边界和温和的坚持','更严厉的呵斥'],a:1,why:'他要的不是赢，而是「边界是安全的」这种确定性。'}},
+  {t:'第2课 · 高敏感：承受力养成',m:8,body:[
+   '高敏感的孩子感受力强、心思细腻，一句重话能难受一整天。他们的「厌学」常常不是不想学，而是受不了学校里的评价、比较和人际摩擦。',
+   '很多家长第一反应是加倍呵护：能避就避、能替就替。但过度保护会让孩子越来越「脆」——抗挫力就像肌肉，不用就萎缩。',
+   '正确路径是「接纳情绪 + 渐进脱敏」：先接住感受（「被这么说确实难受」），再陪他完成一个个中等难度的小挑战，完成后明确指出「你扛住了一次不舒服」。耐受力，就是这样一格一格长出来的。'],
+   kp:'一句话带走：先接住感受，再递出挑战；呵护要有限度。',
+   quiz:{q:'高敏感型孩子的照顾要点是？',opts:['极度呵护、避开一切困难','先接纳情绪，再渐进抗挫','忽略情绪、直接推出去'],a:1,why:'抗挫力是肌肉，需要在「被接住」的前提下逐步负重。'}},
+  {t:'第3课 · 对抗型：先还关系账',m:9,body:[
+   '和父母针锋相对、一点就炸的孩子，关系里通常已经欠下了大量的「债」：被打断的话、未被兑现的承诺、当众的贬低、长期的管控。对抗，是孩子保护自己的铠甲。',
+   '这时最忌讳的是「赢」：你吵赢了一句，关系就远了一分。干预次序一定是：先停火（停止权力斗争），再还债（为你确实做错的部分认真道歉），后立约（把要求换成双方共同签字的约定）。',
+   '道歉不是认输，是重建权威的开始。一个愿意认错的父母，赢得的是比服从更贵的东西：孩子重新把你看作「可以对话的人」。'],
+   kp:'一句话带走：先修复关系，再谈要求；赢了道理，输了孩子。',
+   quiz:{q:'对抗型亲子关系的第一优先是？',opts:['吵赢孩子、树立威严','修复关系，先认自己错的部分','换种更强硬的方法'],a:1,why:'关系是干预的地基，地基塌了，方法全是噪音。'}}]}
+];
+/* ---------- 社群种子帖 ---------- */
+const TAG_COLOR={'成功家长说':['#FFE3E8','#E6203C'],'提问求助':['#FFF3E0','#D9740A'],'经验分享':['#E8F8EE','#068A46'],'讨论':['#E8F0FE','#2E6BD6']};
+const TAG_COVER={'成功家长说':{bg:'linear-gradient(135deg,#FFD8DF,#FFAFC0)',ics:['🌈','🎉','☀️','🧡']},'提问求助':{bg:'linear-gradient(135deg,#FFE7C7,#FFD199)',ics:['🙋','🔔','⛅','🍃']},'经验分享':{bg:'linear-gradient(135deg,#D9F3E1,#B2E6C4)',ics:['💡','🌱','⭐','🍀']},'讨论':{bg:'linear-gradient(135deg,#D8E8FF,#B7D6FF)',ics:['💬','🔭','🌊','🫂']}};
+const SEED_POSTS=[
+ {id:'p1',a:'宁宁妈',role:'已复学 · 3个月',tag:'成功家长说',t:'坚持了90天，孩子昨天自己起床去学校了',b:'我用了「稳住自己」的三个月：停止催促、先处理我的焦虑。到第8周她忽然说「妈妈我想去试试」，那一刻我真的哭了。\n\n想对正在熬的家长说：别急着要求孩子，先把自己过稳。孩子的节奏比你想象的慢，但比你担心的快。',time:'昨天',likes:128,cmts:[{a:'cc',t:'好有力量，替你们高兴！',time:'昨天'},{a:'蛾',t:'请问前两周你是怎么「稳住」的？我总在周一又崩了',time:'昨天'},{a:'宁宁妈',t:'回楼上：前两周只做一件事——每天睡前写三行日记，不写孩子，只写我自己。',time:'昨天'}]},
+ {id:'p2',a:'爸爸老周',role:'第2周',tag:'提问求助',t:'孩子锁门一周了，敲门不理，我该怎么办',b:'女儿初二，上周把自己关在房间一直锁门。我劝过、也发火过，她反而更缩了。求助有经验的家长，这个阶段怎么处理？',time:'2小时前',likes:46,cmts:[{a:'督导-青稞方向',t:'先停止敲门和追问。把饭放在门口，说一句「我们尊重你需要空间」即可。被推着走的孩子，只会退得更深。',time:'1小时前'},{a:'麦田守望',t:'同款经历。我们大概第十天，她半夜出来找吃的，我没提学校，只问她要不要加个蛋。从那晚开始松动的。',time:'40分钟前'}]},
+ {id:'p3',a:'双宝妈',role:'复学候选',tag:'经验分享',t:'手机不是敌人：我先带孩子线下运动，作息反而好了',b:'之前每天没收手机，孩子抵触得厉害。后来听劝带他打了一周篮球，认识了两个朋友，他自己说「周末能不能让我玩两小时？」——我顺势立了规则。\n\n手机问题从来不是手机问题，是现实里没赢过。',time:'前天',likes:89,cmts:[{a:'青柠',t:'「现实里没赢过」这句戳到了。',time:'前天'}]},
+ {id:'p4',a:'安心妈妈',role:'第5周',tag:'讨论',t:'老公总是拆台，我一个人稳住有什么用？',b:'我学习了冷静，每次我温和对待，老公当场拆台说「你就是惯的」。怎么让伴侣和我同步？',time:'3小时前',likes:52,cmts:[{a:'寧馨',t:'先和老公私下达成「不在孩子面前互拆」的约定，哪怕心里不同意。后退一步，一致优先。',time:'2小时前'}]}
+];
+/* ---------- 徽章 / 金句 / 情绪 ---------- */
+const BADGES=[
+ {n:'破冰者',i:'🧊',w:'完成第一次家庭测评',ck:()=>S.report>0},
+ {n:'锚定者',i:'⚓',w:'拟定第一份行动方案',ck:()=>S.plan.active},
+ {n:'坚持星球',i:'⭐',w:'累计打卡 7 次',ck:()=>S.checks>=7},
+ {n:'两周不倒',i:'🛡️',w:'累计打卡 14 次',ck:()=>S.checks>=14},
+ {n:'记录者',i:'📝',w:'写满 3 篇觉察日记',ck:()=>S.diary.length>=3},
+ {n:'思考者',i:'🧠',w:'完成 1 节课的随堂测验',ck:()=>S.lessonsDone>=1},
+ {n:'助学践行者',i:'🌱',w:'走完 4 周计划',ck:()=>[0,1,2,3].every(w=>weekTasks(w).every((_,i)=>S.plan.done[w]&&S.plan.done[w][i]))},
+ {n:'同行者',i:'🤝',w:'在社群发布第 1 帖',ck:()=>S.myPosts.length>=1}
+];
+const QUOTES=['青少年厌学拒校的核心是适应性问题，请停止过度「疾病化」标签。','接受教育本质是接受被管教。','你不是缺方法，你是看不清自己。','所有「快」的方法最后都被证明是假的，所有「慢」的路回头看才是唯一的路。','看别人的故事，你永远不会为自己负责；看自己的故事，你会意识到——事情变成这样，我也有份。'];
+const MOODS_FB=[['稳定','#06AE56'],['焦虑','#FF8F1F'],['挫败','#F06595'],['疲惫','#9775FA'],['愧疚','#F06595'],['有希望','#337DFF']];
+const MOODS_DIARY=[['平静','#337DFF'],['焦虑','#FF8F1F'],['愤怒','#F06595'],['无力','#9775FA'],['愧疚','#F06595'],['希望','#06AE56']];
+
+/* ---------- 状态引擎（localStorage 持久化，失败降级内存） ---------- */
+const STORE_KEY='xinqiao_v2';
+const store={
+ ok:(()=>{try{localStorage.setItem('__xq_t','1');localStorage.removeItem('__xq_t');return true}catch(e){return false}})(),
+ get(){if(!this.ok)return null;try{return JSON.parse(localStorage.getItem(STORE_KEY))}catch(e){return null}},
+ set(v){if(!this.ok)return;try{localStorage.setItem(STORE_KEY,JSON.stringify(v))}catch(e){}},
+ clear(){if(!this.ok)return;try{localStorage.removeItem(STORE_KEY)}catch(e){}}
+};
+function defaultState(){return{
+ v:2, nick:'同行者', firstDay:new Date().toISOString().slice(0,10),
+ report:0, type:null, sev:0, fams:[],
+ plan:{active:false, week:0, done:{0:{},1:{},2:{},3:{}}},
+ checks:0, diary:[], myPosts:[], comments:{}, liked:{},
+ lessons:{}, lessonsDone:0, fbMood:null,
+ trackKid:[3,4,5], trackMe:[4,4,5], trackNotes:['','',''], trackAtt:['未返校','未返校','部分出勤'],
+ recent:[], favQuotes:[], notifyRead:false,
+ settings:{reminder:'21:00'}
+};}
+let S=Object.assign(defaultState(), store.get()||{});
+S.plan.done=Object.assign({0:{},1:{},2:{},3:{}}, S.plan.done||{});
+function save(){store.set(S)}
+
+/* ---------- 工具 ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const G=window.gsap||null;
+const RM=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const AG=()=>!!(G&&!RM);
+function toast(m){const t=$('toast');t.textContent=m;clearTimeout(t._x);
+ if(AG()){gsap.killTweensOf(t);gsap.fromTo(t,{y:18,opacity:0},{y:0,opacity:1,duration:.4,ease:'back.out(2)'});
+  t._x=setTimeout(()=>gsap.to(t,{y:12,opacity:0,duration:.3,ease:'power2.in'}),1900);}
+ else{t.classList.add('show');t._x=setTimeout(()=>t.classList.remove('show'),1900)}}
+function enterStagger(sel,base){if(!AG())return;
+ gsap.fromTo(sel,{y:18,opacity:0},Object.assign({y:0,opacity:1,duration:.5,stagger:.06,ease:'power3.out',clearProps:'transform,opacity'},base||{}));}
+function countUp(el,val){el=typeof el==='string'?$(el):el;if(!el)return;
+ if(!AG()){el.textContent=val;return}
+ const o={v:parseInt(el.textContent)||0};
+ gsap.to(o,{v:val,duration:.9,ease:'power3.out',onUpdate:()=>el.textContent=Math.round(o.v)});}
+function daysJoin(){const d0=new Date(S.firstDay||new Date().toISOString().slice(0,10));
+ return Math.max(1,Math.floor((Date.now()-d0.getTime())/86400000)+1)}
+function fmtNow(){const d=new Date();return (d.getMonth()+1)+'月'+d.getDate()+'日'}
+function hashN(str,n){let h=0;for(const ch of String(str||''))h=(h*31+ch.charCodeAt(0))>>>0;return h%n}
+
+/* =====================================================
+   JS-B · 导航 / 弹层 / 首页 / 测评 / 计划 / 呼吸练习
+   ===================================================== */
+/* ---------- 时钟与问候 ---------- */
+function tick(){const d=new Date(),p=n=>String(n).padStart(2,'0');
+ $('clock').textContent=p(d.getHours())+':'+p(d.getMinutes());
+ const wk='日一二三四五六'[d.getDay()];
+ $('hiDate').textContent='星期'+wk+' · '+(d.getMonth()+1)+'月'+d.getDate()+'日';
+ const h=d.getHours();
+ $('hiGreet').textContent=(h<6?'夜深了':h<12?'早安':h<18?'午安':'晚上好')+'，'+esc(S.nick);}
+setInterval(tick,30000);
+
+/* ---------- Tab 切换 ---------- */
+function go(tab){document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+ const scr=$('scr-'+tab);scr.classList.add('active');
+ document.querySelectorAll('.tab-item').forEach(b=>b.classList.toggle('on',b.dataset.tab===tab));
+ if(tab==='home')renderToday(); if(tab==='plan')renderPlan(); if(tab==='me')renderMe(); if(tab==='community')renderFeed();
+ if(AG()){
+  enterStagger('#scr-'+tab+' > *',{duration:.48,stagger:.07});
+  const ic=document.querySelector('.tab-item[data-tab="'+tab+'"] svg');
+  if(ic)gsap.fromTo(ic,{scale:.55},{scale:1,duration:.45,ease:'back.out(3.5)'});
+ }}
+document.querySelectorAll('.screen').forEach(s=>s.addEventListener('click',()=>closeSheet()));
+
+/* ---------- 子页面栈 ---------- */
+function openSub(id){const el=$('sub-'+id);
+ if(AG()){gsap.to(el,{x:0,duration:.44,ease:'power3.out'})}else{el.classList.add('in')}
+ if(id==='quiz'&&quiz.idx===0&&!quiz.done)renderQ();
+ if(id==='learn')renderLearn();
+ if(id==='report')renderReportPage();
+ if(id==='tracking')renderTrackPage();
+ if(id==='search')renderSearch();
+ if(id==='diarylist')renderDiaryList();
+ if(id==='settings')renderSettings();
+ if(id==='sos')renderSos();}
+function closeSub(id){const el=$('sub-'+id);
+ if(AG()){gsap.to(el,{x:'100%',duration:.32,ease:'power3.in'})}else{el.classList.remove('in')}}
+
+/* ---------- 底部弹层 ---------- */
+function openSheet(mode){const sh=$('sheet');
+ if(mode==='actions'){sh.innerHTML=`<div class="sheet-grab"></div><div class="sheet-title">记录此刻</div>
+  <button class="qa-row" onclick="openSheet('diary')"><span class="qa-ic" style="background:#EFE9FF">📔</span><span class="qa-t"><b>写觉察日记</b><span>记录不是发泄，是回放</span></span></button>
+  <button class="qa-row" onclick="closeSheet();go('plan')"><span class="qa-ic" style="background:#E8F8EE">✅</span><span class="qa-t"><b>今日任务打卡</b><span>去完成今天的 3-5 个小任务</span></span></button>
+  <button class="qa-row" onclick="openSheet('post')"><span class="qa-ic" style="background:#FFE3E8">📝</span><span class="qa-t"><b>发帖到社群</b><span>求助或分享，你会被撑住</span></span></button>
+  <button class="qa-row" onclick="closeSheet();openBreath()"><span class="qa-ic" style="background:#E8F0FE">🫧</span><span class="qa-t"><b>7-11 呼吸练习</b><span>情绪上头时，先稳 90 秒</span></span></button>`;}
+ else if(mode==='diary'){sh.innerHTML=`<div class="sheet-grab"></div><div class="sheet-title">觉察日记 · ${fmtNow()}</div>
+  <div class="fg"><label>今天的心情（可多选）</label><div class="chips" id="shMoods">${MOODS_DIARY.map(m=>`<button class="chip" data-m="${m[0]}" onclick="this.classList.toggle('on')"><span class="mood-dot" style="background:${m[1]}"></span>${m[0]}</button>`).join('')}</div></div>
+  <div class="fg"><label>今天发生了什么？</label><textarea class="textarea" id="shEvent" rows="3" placeholder="场景、对话、孩子的反应……"></textarea></div>
+  <div class="fg"><label>我看见了什么？（模式 / 反应 / 恐惧）</label><textarea class="textarea" id="shSee" rows="2" placeholder="我脱口而出的那句话，是在解决问题，还是在发泄？"></textarea></div>
+  <button class="btn btn-p btn-block" onclick="saveDiary()">保存日记</button>`;}
+ else if(mode==='post'){sh.innerHTML=`<div class="sheet-grab"></div><div class="sheet-title">发布到社群</div>
+  <div class="fg"><label>帖子类型</label><div class="chips" id="shTag">${Object.keys(TAG_COLOR).map((t,i)=>`<button class="chip${i===0?' on':''}" onclick="chipOne('shTag',this)">${t}</button>`).join('')}</div></div>
+  <div class="fg"><label>一句话说清主题</label><input class="input" id="shTitle" maxlength="40" placeholder="例如：孩子锁门不理我，怎么办"></div>
+  <div class="fg"><label>详细说说</label><textarea class="textarea" id="shBody" rows="3" placeholder="背景、你试过的方法、现在的困惑……"></textarea></div>
+  <button class="btn btn-p btn-block" onclick="savePost()">发布</button>`;}
+ else if(mode==='notify'){sh.innerHTML=`<div class="sheet-grab"></div><div class="sheet-title" style="display:flex;justify-content:space-between;align-items:baseline">消息中心
+   <small style="font-size:12px;color:var(--muted);font-weight:400;cursor:pointer" onclick="clearNotify()">全部已读</small></div><div id="notifyList"></div>`;
+  renderNotify();}
+ sheetOpen();}
+function sheetOpen(){const sh=$('sheet'),bd=$('backdrop');
+ if(AG()){gsap.to(sh,{y:0,duration:.55,ease:'expo.out'});gsap.to(bd,{opacity:1,duration:.3});bd.style.pointerEvents='auto';}
+ else{sh.classList.add('open');bd.classList.add('open')}}
+function closeSheet(){const sh=$('sheet'),bd=$('backdrop');
+ if(AG()){gsap.to(sh,{y:'102%',duration:.34,ease:'power3.in'});gsap.to(bd,{opacity:0,duration:.25});bd.style.pointerEvents='none';}
+ else{sh.classList.remove('open');bd.classList.remove('open')}}
+function chipOne(id,el){document.querySelectorAll('#'+id+' .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+
+/* ---------- 消息中心 ---------- */
+function notifyItems(){const items=[];
+ if(!S.report)items.push({ic:'🧭',bg:'#FFE3E8',t:'欢迎来到心桥',s:'先做一次 16 题测评，拿到你家的专属画像与干预起点。',tm:'现在'});
+ else if(!S.plan.active)items.push({ic:'⏳',bg:'#FFF3E0',t:'你的方案还没开始',s:'测评报告已生成，去领取 4 周行动计划，照做就行。',tm:'今天'});
+ if(S.plan.active){const w=S.plan.week,t=weekTasks(w),d=t.filter((_,i)=>S.plan.done[w][i]).length;
+  if(d<t.length)items.push({ic:'📋',bg:'#E8F0FE',t:'今日任务待完成',s:`${WEEK_PLAN[w].name} 还有 ${t.length-d} 项未打卡，最难的那件放在早晨做。`,tm:'今天'});}
+ if(S.checks>=3)items.push({ic:'⭐',bg:'#E8F8EE',t:`你已经累计打卡 ${S.checks} 次`,s:'确定性是一件件小事堆出来的，继续保持。',tm:'本周'});
+ items.push({ic:'💬',bg:'#EFE9FF',t:'督导-青稞方向 回复了求助帖',s:'「先停止敲门和追问。把饭放在门口……」',tm:'1小时前'});
+ items.push({ic:'❤️',bg:'#FFE3E8',t:'宁宁妈 分享了复学经验',s:'「坚持了90天，孩子昨天自己起床去学校了」',tm:'昨天'});
+ return items;}
+function renderNotify(){const list=notifyItems();
+ $('notifyList').innerHTML=list.map(n=>`<div class="qa-row" style="cursor:default"><span class="qa-ic" style="background:${n.bg}">${n.ic}</span>
+  <span class="qa-t"><b>${n.t}</b><span>${n.s}</span></span><span class="qa-tm">${n.tm}</span></div>`).join('');
+ if(!S.notifyRead){S.notifyRead=true;save();$('bellDot').style.display='none';}}
+function clearNotify(){S.notifyRead=true;save();$('bellDot').style.display='none';toast('已全部标记为已读');}
+
+/* ---------- 首页渲染 ---------- */
+function renderQuotes(){$('quoteScroll').innerHTML=QUOTES.map((q,i)=>{
+ const fav=S.favQuotes.includes(i);
+ return `<div class="quote-card" onclick="favQuote(${i},this)" style="cursor:pointer"><p>${q}</p><small>心桥 · 方法论金句 ${i+1}/${QUOTES.length}${fav?' · ❤ 已收藏':''}</small></div>`}).join('')}
+function favQuote(i,el){const idx=S.favQuotes.indexOf(i);
+ if(idx>=0){S.favQuotes.splice(idx,1);toast('已取消收藏');}
+ else{S.favQuotes.push(i);toast('已收藏 · 会在你的成长档案里沉淀');}
+ save();renderQuotes();
+ if(AG())gsap.fromTo(el,{scale:.96},{scale:1,duration:.35,ease:'back.out(3)'});}
+function renderCourses(){$('courseScroll').innerHTML=COURSES.map((c,ci)=>{
+ const total=c.lessons.length,doneN=c.lessons.filter((_,li)=>S.lessons[ci+'-'+li]).length;
+ return `<button class="course-card" style="background:${c.bg}" onclick="openSub('learn')">
+ <span class="c-ic">${c.i}</span><h4>${c.title}</h4><p>${c.d}</p>
+ <div class="course-meta"><span>${total} 节课</span><span>${c.lessons.reduce((a,l)=>a+l.m,0)} 分钟</span><span>${doneN}/${total} 已学</span></div></button>`}).join('')}
+function weekTasks(w){const base=WEEK_PLAN[w].tasks.slice();
+ if(S.type&&TYPE_PLAN[S.type])base.splice(2,0,TYPE_PLAN[S.type][w]);return base;}
+function renderToday(){const el=$('todayCard');
+ if(!S.report){el.innerHTML=`<div class="today-head"><b>从一次测评开始</b><span class="pill" style="background:var(--red-soft);color:var(--red)">约 3 分钟</span></div>
+  <p style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:14px">16 道题，定位孩子属于哪种类型、家里是哪种模式，生成只属于你家的干预起点。</p>
+  <button class="btn btn-p btn-block" onclick="openSub('quiz')">开始测评体检</button>`;return}
+ if(!S.plan.active){el.innerHTML=`<div class="today-head"><b>报告已生成 · ${S.type}${TYPE_LIB[S.type].i}</b><span class="pill" style="background:var(--orange-soft);color:var(--orange)">待开始</span></div>
+  <p style="font-size:13px;color:var(--ink2);line-height:1.7;margin-bottom:14px">下一步：领取针对「${S.type}」的 4 周行动计划，照做就行。</p>
+  <button class="btn btn-p btn-block" onclick="startPlan()">生成我的 4 周方案</button>`;return}
+ const w=S.plan.week,t=weekTasks(w),d=t.filter((_,i)=>S.plan.done[w][i]).length,next=t.find((_,i)=>!S.plan.done[w][i]);
+ el.innerHTML=`<div class="today-head"><b>今日任务 · ${WEEK_PLAN[w].name}</b><span class="pill" style="background:var(--green-soft);color:var(--green)">${d}/${t.length} 已完成</span></div>
+  <div class="mini-bar"><i style="width:${Math.round(d/t.length*100)}%"></i></div>
+  <div class="today-foot"><span>${next?'下一项：'+next.slice(0,18)+(next.length>18?'…':''):'今天全部完成，给自己一点掌声'}</span>
+  <button class="btn btn-g" style="padding:8px 14px;font-size:12.5px" onclick="go('plan')">去打卡 →</button></div>`;
+ if(AG())gsap.fromTo('#todayCard .mini-bar i',{scaleX:0,transformOrigin:'0 0'},{scaleX:1,duration:1,ease:'power3.out'});}
+
+/* ---------- 测评流程 ---------- */
+const quiz={idx:0,ans:{},done:false,types:{},sev:0,fams:{}};
+function renderQ(){const q=QUESTIONS[quiz.idx],n=QUESTIONS.length;
+ $('quizBody').innerHTML=`<div class="q-progress"><i style="width:${Math.round(quiz.idx/n*100)}%"></i></div>
+ <div class="q-meta"><span>第 ${quiz.idx+1} / ${n} 题</span><span class="q-dim">${q.d}</span></div>
+ <div class="q-card"><h3>${q.q}</h3><div id="qOpts" style="margin-top:16px">${q.o.map((o,i)=>`<button class="opt${quiz.ans[quiz.idx]===i?' sel':''}" onclick="pickOpt(${i})">${o[0]}</button>`).join('')}</div></div>
+ <div class="q-nav"><button class="btn btn-g" style="flex:1;${quiz.idx===0?'opacity:.4':''}" onclick="qNav(-1)">上一题</button>
+ <button class="btn btn-p" style="flex:2" onclick="qNav(1)">${quiz.idx===n-1?'完成测评，生成报告':'下一题'}</button></div>`;
+ $('quizBody').scrollTop=0;
+ if(AG()){
+  gsap.fromTo('#quizBody .q-progress i',{scaleX:0,transformOrigin:'0 0'},{scaleX:1,duration:.45,ease:'power2.out'});
+  gsap.fromTo('#quizBody .q-card',{x:34,opacity:0},{x:0,opacity:1,duration:.45,ease:'power3.out',clearProps:'transform,opacity'});
+  enterStagger('#qOpts .opt',{duration:.32,stagger:.05});
+ }}
+function pickOpt(i){quiz.ans[quiz.idx]=i;
+ document.querySelectorAll('#qOpts .opt').forEach((o,j)=>o.classList.toggle('sel',j===i));}
+function qNav(d){if(d>0&&quiz.ans[quiz.idx]===undefined){toast('先选一项再继续');return}
+ if(d<0&&quiz.idx===0)return;
+ quiz.idx+=d;
+ if(quiz.idx>=QUESTIONS.length){finishQuiz();return}
+ renderQ();}
+function finishQuiz(){quiz.types={};quiz.sev=0;quiz.fams={};
+ QUESTIONS.forEach((q,i)=>{const m=q.o[quiz.ans[i]]&&q.o[quiz.ans[i]][1];if(!m)return;
+  if(m.y)quiz.types[m.y]=(quiz.types[m.y]||0)+1;
+  if(m.v)quiz.sev+=m.v;
+  if(m.f)quiz.fams[m.f]=(quiz.fams[m.f]||0)+1;});
+ S.type=Object.keys(quiz.types).sort((a,b)=>quiz.types[b]-quiz.types[a])[0]||'高敏感型';
+ S.sev=quiz.sev;S.fams=Object.keys(quiz.fams).sort((a,b)=>quiz.fams[b]-quiz.fams[a]);
+ $('quizBody').innerHTML=`<div class="think"><div class="brain">🧭</div><h3>正在生成你的专属报告</h3><p>识别类型 → 还原家庭模式 → 匹配方案…</p></div>`;
+ setTimeout(()=>{quiz.done=true;S.report++;save();renderReportHTML($('quizBody'));renderBadges();toast('报告已生成 · 解锁徽章「破冰者」');},1900);}
+function sevMeta(){return SEVERITY_META.find(s=>S.sev<=s.max)}
+function reportInnerHTML(){const t=TYPE_LIB[S.type],s=sevMeta(),fam=S.fams[0]&&FAMILY_LIB[S.fams[0]]?S.fams[0]:null;
+ return `<div class="rp-type">
+   <span class="tp-ic">${t.i}</span><h3>${S.type}</h3>
+   <span class="sev">风险等级：${s.label}</span>
+   <p>${t.d}</p></div>
+  <div class="rp-block"><b>为什么会这样</b><p>${t.r}</p></div>
+  ${fam?`<div class="rp-block"><b>家庭模式线索 · ${fam}</b><p>${FAMILY_LIB[fam]}</p></div>`:''}
+  <div class="rp-block"><b>干预方向</b><p>${t.dir}</p><p style="margin-top:6px;color:var(--muted)">${s.tip}</p></div>
+  <div class="rp-block"><b>先这样做</b>${t.do.map(x=>`<div class="rp-li"><i>✓</i>${x}</div>`).join('')}</div>
+  <div class="rp-block"><b>先别这样做</b>${t.no.map(x=>`<div class="rp-li"><i style="color:var(--red)">✕</i>${x}</div>`).join('')}</div>
+  <div class="dc" style="margin:4px 0 14px">风险自评为「${s.label}」。若出现自伤、伤人信号，请立即拨打 12356 心理援助热线。</div>
+  <button class="btn btn-p btn-block" onclick="startPlan()">生成我的 4 周行动方案 →</button>
+  <button class="btn btn-g btn-block" style="margin-top:10px" onclick="restartQuiz()">重新测评</button>`;}
+function renderReportHTML(el){el.innerHTML=reportInnerHTML();
+ if(AG())enterStagger(el.children,{duration:.55,stagger:.09});}
+function renderReportPage(){const el=$('reportBody');
+ el.innerHTML=S.report?reportInnerHTML():`<div class="card empty"><div style="font-size:40px">🧭</div><h4>还没有测评报告</h4><p>完成 16 题测评后，这里会沉淀你的专属画像与干预方向。</p><button class="btn btn-p" onclick="closeSub('report');openSub('quiz')">去测评 →</button></div>`;}
+function restartQuiz(){quiz.idx=0;quiz.ans={};quiz.done=false;renderQ();}
+function startPlan(){S.plan.active=true;save();toast('方案已生成 · 解锁徽章「锚定者」');renderBadges();
+ closeSub('quiz');closeSub('report');go('plan');}
+
+/* ---------- 计划页 ---------- */
+function renderWeekNav(){$('weekNav').innerHTML=WEEK_PLAN.map((w,i)=>`<button class="w-chip${S.plan.week===i?' on':''}" onclick="S.plan.week=${i};save();renderPlan()">${w.name}</button>`).join('')}
+function renderPlan(){renderWeekNav();const r=$('planRoot');
+ if(!S.plan.active){r.innerHTML=`<div class="card empty" style="margin:0 20px 16px"><div style="font-size:40px">⏳</div><h4>还没有专属方案</h4><p>完成成长测评后，将为你生成一份针对孩子类型的 4 周行动计划。</p><button class="btn btn-p" onclick="openSub('quiz')">去完成测评 →</button></div>`;return}
+ const w=S.plan.week,t=weekTasks(w),d=t.filter((_,i)=>S.plan.done[w][i]).length,p=d/t.length,off=(213.6*(1-p)).toFixed(1);
+ r.innerHTML=`<div class="card plan-card">
+  <div class="ring-wrap"><div class="ring"><svg viewBox="0 0 80 80" width="80" height="80">
+   <circle cx="40" cy="40" r="34" fill="none" stroke="#EDEDEF" stroke-width="7"/>
+   <circle id="ringFill" cx="40" cy="40" r="34" fill="none" stroke="#FF2442" stroke-width="7" stroke-linecap="round" stroke-dasharray="213.6" stroke-dashoffset="${off}" transform="rotate(-90 40 40)"/>
+  </svg><span id="ringNum">${Math.round(p*100)}%</span></div>
+  <div><b style="font-size:16px">${WEEK_PLAN[w].name}</b><p style="font-size:12.5px;color:var(--muted);line-height:1.6;margin-top:4px">${WEEK_PLAN[w].theme}</p></div></div>
+  <div>${t.map((x,i)=>`<button class="task${S.plan.done[w][i]?' done':''}" onclick="toggleTask(${i})"><span class="t-check">${S.plan.done[w][i]?'✓':''}</span><p>${x}</p></button>`).join('')}</div></div>
+ <div class="card plan-card">
+  <b style="font-size:15.5px">今天感觉怎么样？</b>
+  <p style="font-size:12.5px;color:var(--muted);margin-top:3px">如实选一个——导师会根据状态给明天的建议，不评判你</p>
+  <div class="feed-moods" id="fbMoods">${MOODS_FB.map(m=>`<button class="chip" onclick="pickMood(this,'${m[0]}')"><span class="mood-dot" style="background:${m[1]}"></span>${m[0]}</button>`).join('')}</div>
+  <textarea class="textarea" id="fbText" rows="2" placeholder="简单说说今天发生了什么（可选）"></textarea>
+  <button class="btn btn-p btn-block" style="margin-top:12px" onclick="submitFeedback()">提交反馈，查看明日建议</button>
+  <button class="btn btn-g btn-block" style="margin-top:10px" onclick="openBreath()">先做一组 7-11 呼吸，稳下来再说</button></div>
+ <div id="aiAdvice"></div>`;
+ if(AG()){
+  gsap.fromTo('#ringFill',{strokeDashoffset:213.6},{strokeDashoffset:parseFloat(off),duration:1.1,ease:'power3.out'});
+  const o={v:0};gsap.to(o,{v:Math.round(p*100),duration:1.1,ease:'power3.out',onUpdate:()=>{const el=$('ringNum');if(el)el.textContent=Math.round(o.v)+'%'}});
+  enterStagger('.plan-card .task',{duration:.35,stagger:.045});
+  enterStagger('#fbMoods .chip',{duration:.3,stagger:.04});
+ }}
+function toggleTask(i){const w=S.plan.week,d=S.plan.done[w];
+ if(d[i])delete d[i];else{d[i]=1;S.checks++;}
+ save();renderPlan();renderToday();renderBadges();
+ if(weekTasks(w).every((_,j)=>d[j]))toast('本周任务全部完成，家庭系统正在重新供电');}
+function pickMood(el,m){S.fbMood=m;document.querySelectorAll('#fbMoods .chip').forEach(c=>c.classList.remove('on'));el.classList.add('on')}
+function submitFeedback(){const text=$('fbText').value,w=S.plan.week,t=weekTasks(w),d=t.filter((_,i)=>S.plan.done[w][i]).length,rate=d/t.length;
+ let a;
+ if(/拒学|打死不去|不上学|休学|尖叫|锁门|自残|自杀|割腕|不想活/.test(text))
+  a={danger:1,title:'⚠️ 识别到拒学/极端信号，优先处理安全',body:'请按顺序做两件事：1) 先保证孩子安全，如有自伤/伤人风险立即拨打 12356 或紧急送医；2) 保持与学校的连接——教育中断是恶化关键诱因，尽量和班主任保持沟通。',tips:['今晚只做一件事：稳住自己，不逼孩子表态','明天联系班主任，保持沟通渠道不断','打开「紧急支持」页，按步骤做接地练习|act:sos']};
+ else if(['焦虑','挫败','疲惫','愧疚'].includes(S.fbMood))
+  a={title:'今天情绪被点燃了，这很正常',body:'你选择坦诚记录状态，这本身就是觉察的开始。忍不住发火或感到无力，不是因为你「不是好父母」，而是积累了太多未被看见的焦虑。先处理情绪，再处理孩子。',tips:['现在做一组 7-11 呼吸（点我直接进入练习）|act:breath','今天不再做任何「对孩子提要求」的事','睡前把当时的感受写成日记，试着命名']};
+ else if(rate<=0.4)
+  a={title:'今天完成率偏低 · 先看看是「不能」还是「不想」',body:`完成 ${d}/${t.length} 项。先别自责：方法没有好坏，只有匹配不匹配——方案可能排得太满了。`,tips:['把明天的任务减到 3 项','把最难的任务放在早晨做','今晚什么都不做也很好，做组呼吸就休息|act:breath']};
+ else
+  a={title:rate>=0.7?'执行力在线 · 你已经走在正确的路上':'今天有尝试，就比昨天更近一步',body:`完成度 ${Math.round(rate*100)}%。家庭系统的确定性是一件件小事堆出来的，继续保持，不要贪多。你稳定的状态正在传导给孩子。`,tips:['翻一下今天最难的那件任务，想想阻碍在哪','坚持记觉察日记，把模糊感受变成具体命名']};
+ $('aiAdvice').innerHTML=`<div class="ai-card${a.danger?' danger':''}"><span class="ai-badge">明日建议 · 心桥方法论引擎</span>
+  <h4>${a.title}</h4><p>${a.body}</p><div class="ai-tips">${a.tips.map(x=>{
+   const [txt,act]=x.split('|act:');
+   return act?`<span data-act="${act}" onclick="tipAct('${act}')">${txt}</span>`:`<span>${txt}</span>`}).join('')}</div></div>`;
+ if(AG()){gsap.fromTo('#aiAdvice .ai-card',{y:22,opacity:0},{y:0,opacity:1,duration:.6,ease:'power3.out',clearProps:'transform,opacity'});
+  enterStagger('#aiAdvice .ai-tips span',{duration:.4,stagger:.08});}
+ toast('反馈已收到 · 明日建议已生成');}
+function tipAct(act){if(act==='breath')openBreath();else if(act==='sos')openSub('sos');}
+
+/* ---------- 7-11 呼吸练习引擎 ---------- */
+let breathTl=null;
+function openBreath(){const ov=$('breathOv');ov.classList.add('open');
+ $('breathPhase').textContent='准备';$('breathCount').textContent='跟随圆圈的节奏 · 共 5 组';
+ if(AG()){gsap.fromTo(ov,{opacity:0},{opacity:1,duration:.4});gsap.set('#breathCircle',{scale:1});}
+ let cycle=0;
+ const run=()=>{
+  if(cycle>=5){$('breathPhase').textContent='完成了';
+   $('breathCount').textContent='你为自己停留了 90 秒 · 现在可以回头看那件事了';
+   if(AG())gsap.to('#breathCircle',{scale:1,duration:1});
+   return;}
+  $('breathPhase').textContent='吸气';
+  $('breathCount').textContent=`第 ${cycle+1} / 5 组 · 用鼻子慢慢吸，数到 7`;
+  if(AG()){
+   breathTl=gsap.timeline({onComplete:()=>{cycle++;run();}});
+   breathTl.to('#breathCircle',{scale:1.45,duration:7,ease:'sine.inOut'})
+    .call(()=>{$('breathPhase').textContent='呼气';$('breathCount').textContent=`第 ${cycle+1} / 5 组 · 噘嘴慢慢呼，数到 11`;})
+    .to('#breathCircle',{scale:1,duration:11,ease:'sine.inOut'});
+  }else{
+   $('breathCircle').style.transition='transform 7s ease-in-out';$('breathCircle').style.transform='scale(1.45)';
+   breathTl=setTimeout(()=>{$('breathPhase').textContent='呼气';
+    $('breathCount').textContent=`第 ${cycle+1} / 5 组 · 噘嘴慢慢呼，数到 11`;
+    $('breathCircle').style.transition='transform 11s ease-in-out';$('breathCircle').style.transform='scale(1)';
+    breathTl=setTimeout(()=>{cycle++;run();},11000);},7000);
+  }};
+ setTimeout(run,900);}
+function closeBreath(){const ov=$('breathOv');
+ if(breathTl){if(breathTl.kill)breathTl.kill();else clearTimeout(breathTl);breathTl=null;}
+ if(AG())gsap.to(ov,{opacity:0,duration:.3,onComplete:()=>{ov.classList.remove('open');gsap.set(ov,{opacity:1});}});
+ else ov.classList.remove('open');
+ toast('稳住了 · 这一分钟属于你');}
+
+/* =====================================================
+   JS-C · 社群 / 搜索 / 课程 / 追踪 / 日记 / 我的 / 设置 / 紧急支持
+   ===================================================== */
+/* ---------- 社群数据视图 ---------- */
+const AV_COLORS=['#FF6B81','#FFA94D','#7A77FF','#F06595','#4DABF7','#12B886'];
+function avColor(a){let h=0;for(const ch of String(a||'同'))h=(h*31+ch.charCodeAt(0))>>>0;return AV_COLORS[h%AV_COLORS.length];}
+function allPosts(){return [...S.myPosts, ...SEED_POSTS]}
+function findPost(id){return allPosts().find(p=>p.id===id)}
+function cmtsFor(p){return (p.cmts||[]).concat(S.comments[p.id]||[])}
+function likeN(p){return (p.likes||0)+(S.liked[p.id]?1:0)}
+function moodColor(m){const f=MOODS_DIARY.concat(MOODS_FB).find(x=>x[0]===m);return f?f[1]:'#999999'}
+function coverFor(p){const cv=TAG_COVER[p.tag]||{bg:'linear-gradient(135deg,#EFEFF1,#E2E2E6)',ics:['💬']};
+ return {bg:cv.bg,ic:cv.ics[hashN(p.id,cv.ics.length)],h:[104,128,148][hashN(p.id+'h',3)]};}
+
+/* ---------- 社区首页（双列瀑布流） ---------- */
+let curTag='全部';
+function renderTags(){const tags=['全部',...Object.keys(TAG_COLOR)];
+ $('tagScroll').innerHTML=tags.map(t=>`<button class="chip${t===curTag?' on':''}" onclick="feedFilter('${t}',this)">${t}</button>`).join('')}
+function feedFilter(t,el){curTag=t;
+ document.querySelectorAll('#tagScroll .chip').forEach(c=>c.classList.toggle('on',c===el));
+ renderFeed();
+ if(AG())gsap.fromTo(el,{scale:.88},{scale:1,duration:.32,ease:'back.out(3)'});}
+function renderFeed(){let list=allPosts();
+ if(curTag!=='全部')list=list.filter(p=>p.tag===curTag);
+ const el=$('feed');
+ if(!list.length){el.innerHTML=`<div class="card empty" style="break-inside:avoid"><div style="font-size:36px">🌾</div><h4>这里还很安静</h4><p>这个分类下还没有帖子，来做第一个点炉的人？</p><button class="btn btn-p" onclick="openSheet('post')">发一帖</button></div>`;return}
+ el.innerHTML=list.map(p=>{const liked=!!S.liked[p.id];const n=cmtsFor(p).length;const cv=coverFor(p);
+  return `<div class="post">
+   <div class="cover" style="background:${cv.bg};height:${cv.h}px;cursor:pointer" onclick="openPost('${p.id}')">
+    <span class="cv-tag">${esc(p.tag)}</span><span class="cv-ic">${cv.ic}</span>
+    <span class="cv-like">${liked?'❤️':'🤍'} ${likeN(p)}</span></div>
+   <div class="post-body">
+    <h4 onclick="openPost('${p.id}')">${esc(p.t)}</h4>
+    <div class="bd" onclick="openPost('${p.id}')">${esc(p.b).replace(/\n/g,' ')}</div>
+    <div class="post-meta">
+     <span class="avatar" style="background:${avColor(p.a)}">${esc((p.a||'同')[0])}</span>
+     <span class="nm">${esc(p.a)}</span>
+     <button class="pf${liked?' liked':''}" onclick="likePost('${p.id}')" aria-label="点赞">${liked?'❤️':'🤍'} <span>${likeN(p)}</span></button>
+    </div>
+   </div></div>`}).join('');
+ if(AG())enterStagger('#feed .post',{duration:.4,stagger:.06});}
+function likePost(id,inDetail){if(S.liked[id])delete S.liked[id];else S.liked[id]=1;
+ save();
+ if(inDetail)renderPostDetail(id);else renderFeed();}
+function savePost(){const on=document.querySelector('#shTag .chip.on');
+ const tag=on?on.textContent:'讨论';
+ const t=$('shTitle').value.trim(), b=$('shBody').value.trim();
+ if(!t){toast('先给帖子起个标题');return}
+ S.myPosts.unshift({id:'u'+Date.now(), a:S.nick, role:S.plan.active?('第'+(S.plan.week+1)+'周 · 同行中'):'同行者', tag, t, b:b||t, time:'刚刚', likes:0, cmts:[]});
+ save();closeSheet();
+ renderTags();renderFeed();renderBadges();renderMe();
+ toast('发布成功 · 说不定有人正需要你这句话');
+ if(!$('scr-community').classList.contains('active'))go('community');}
+
+/* ---------- 帖子详情 + 评论 ---------- */
+function openPost(id){renderPostDetail(id);
+ const el=$('sub-post');
+ if(AG())gsap.to(el,{x:0,duration:.44,ease:'power3.out'});
+ else el.classList.add('in');}
+function renderPostDetail(id){const p=findPost(id);if(!p)return;
+ const tc=TAG_COLOR[p.tag]||['#F2F2F4','#555555'];
+ const liked=!!S.liked[id], cmts=cmtsFor(p);const cv=coverFor(p);
+ $('postBody').innerHTML=`<div class="post" style="margin:0 0 14px">
+  <div class="cover" style="background:${cv.bg};height:150px">
+   <span class="cv-tag">${esc(p.tag)}</span><span class="cv-ic" style="font-size:52px">${cv.ic}</span></div>
+  <div class="post-body post-detail">
+   <div class="post-head"><span class="avatar" style="width:40px;height:40px;font-size:16px;background:${avColor(p.a)}">${esc((p.a||'同')[0])}</span>
+    <div><div class="nm">${esc(p.a)}</div><div class="role">${esc(p.role||'同行者')} · ${esc(p.time||'')}</div></div>
+    <span class="post-tag" style="background:${tc[0]};color:${tc[1]}">${esc(p.tag)}</span></div>
+   <h4 style="font-size:17px;cursor:default">${esc(p.t)}</h4>
+   <div class="bd full" style="white-space:pre-line;margin-top:8px">${esc(p.b).replace(/\n/g,'<br>')}</div>
+   <div class="post-foot">
+    <button class="pf${liked?' liked':''}" onclick="likePost('${id}',1)" style="font-size:14px">${liked?'❤️':'🤍'} ${likeN(p)}</button>
+    <span class="pf" style="font-size:14px">💬 ${cmts.length}</span></div></div></div>
+ <div class="s-hint" style="margin:2px 0 6px">全部回应 · ${cmts.length}</div>
+ ${cmts.length?`<div class="card" style="padding:4px 16px">${cmts.map(c=>`
+  <div class="cmt-row"><span class="avatar" style="background:${avColor(c.a)}">${esc((c.a||'同')[0])}</span>
+   <div class="cmt-main"><b>${esc(c.a)}</b><p>${esc(c.t)}</p><div class="cmt-time">${esc(c.time||'')}</div></div></div>`).join('')}</div>`
+ :`<div class="card" style="padding:22px;text-align:center;font-size:13px;color:var(--muted)">还没有回应——来做第一个撑住 TA 的人</div>`}`;
+ $('cmtBar').innerHTML=`<input id="cmtInput" maxlength="200" placeholder="说点温暖的话，也是一种力量…" onkeydown="if(event.key==='Enter')submitComment('${id}')"><button onclick="submitComment('${id}')">发布</button>`;}
+function submitComment(id){const inp=$('cmtInput');const v=(inp.value||'').trim();
+ if(!v){toast('先写点什么');return}
+ S.comments[id]=(S.comments[id]||[]).concat({a:S.nick,t:v,time:'刚刚'});
+ save();renderPostDetail(id);renderFeed();
+ toast('已发布 · 你的声音被听见了');
+ setTimeout(()=>{const i=$('cmtInput');if(i)i.focus()},60);}
+
+/* ---------- 搜索 ---------- */
+function renderSearch(){$('searchBody').innerHTML=`<div class="search-box">
+  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+  <input id="searchInput" placeholder="搜帖子、课程或方法关键词…" oninput="liveSearch(this.value)" onkeydown="if(event.key==='Enter')doSearch()">
+  <button style="color:var(--red);font-weight:800;font-size:13.5px" onclick="doSearch()">搜索</button></div>
+ <div id="searchResult">${recentSearchHTML()}</div>`;
+ setTimeout(()=>{const i=$('searchInput');if(i)i.focus()},AG()?460:80);}
+function recentSearchHTML(){const hot=['锁门怎么办','手机','复学','夫妻拆台','7-11 呼吸','边界'];
+ return (S.recent.length?`<div class="s-hint">最近搜索</div><div class="chips">${S.recent.map(t=>`<button class="chip" onclick="quickSearch('${esc(t)}')">${esc(t)}</button>`).join('')}</div>`:'')
+  +`<div class="s-hint">大家都在搜</div><div class="chips">${hot.map(t=>`<button class="chip" onclick="quickSearch('${t}')">${t}</button>`).join('')}</div>`;}
+function pushRecent(t){t=(t||'').trim();if(!t)return;
+ S.recent=[t,...S.recent.filter(x=>x!==t)].slice(0,6);save();}
+function quickSearch(t){const i=$('searchInput');if(i)i.value=t;pushRecent(t);liveSearch(t);}
+function doSearch(){const i=$('searchInput');const q=(i.value||'').trim();
+ if(!q){toast('输点什么再搜');return}
+ pushRecent(q);liveSearch(q);}
+function liveSearch(q){q=(q||'').trim();const box=$('searchResult');if(!box)return;
+ if(!q){box.innerHTML=recentSearchHTML();return}
+ const posts=allPosts().filter(p=>(p.t+' '+p.b+' '+p.tag).includes(q));
+ const lessons=[];COURSES.forEach((c,ci)=>c.lessons.forEach((l,li)=>{
+  if((c.title+' '+l.t+' '+l.body.join(' ')+' '+(l.kp||'')).includes(q))lessons.push({c,ci,l,li});}));
+ let h='';
+ if(posts.length)h+=`<div class="s-hint">相关帖子 · ${posts.length}</div>`+posts.map(p=>`<button class="qa-row card" style="width:100%;margin-bottom:10px;border-radius:14px;padding:13px 14px" onclick="openPost('${p.id}')"><span class="qa-ic" style="background:${(TAG_COLOR[p.tag]||['#F2F2F4'])[0]}">💬</span><span class="qa-t"><b style="font-size:14.5px">${esc(p.t)}</b><span>${esc(p.a)} · ${esc(p.tag)}</span></span></button>`).join('');
+ if(lessons.length)h+=`<div class="s-hint">相关课程 · ${lessons.length}</div>`+lessons.map(x=>`<button class="qa-row card" style="width:100%;margin-bottom:10px;border-radius:14px;padding:13px 14px" onclick="openLesson(${x.ci},${x.li})"><span class="qa-ic" style="background:#FFF3E0">${x.c.i}</span><span class="qa-t"><b style="font-size:14.5px">${esc(x.l.t)}</b><span>${esc(x.c.title)} · ${x.l.m} 分钟</span></span></button>`).join('');
+ if(!h)h=`<div class="card empty"><div style="font-size:36px">🔍</div><h4>没有找到「${esc(q)}」</h4><p>换个关键词试试，或者去社群发一帖求助。</p><button class="btn btn-p" onclick="closeSub('search');openSheet('post')">去发帖</button></div>`;
+ box.innerHTML=h;
+ if(AG())enterStagger('#searchResult > *',{duration:.3,stagger:.04});}
+
+/* ---------- 学习中心 + 课时详情 ---------- */
+function renderLearn(){$('learnBody').innerHTML=`
+ <div class="card" style="padding:20px;margin-bottom:16px;background:linear-gradient(150deg,#FF5C77,#E6203C);color:#fff;border:none;box-shadow:0 14px 30px -8px rgba(255,36,66,.5)">
+  <b style="font-size:18px;font-weight:900">先懂孩子，再帮孩子</b>
+  <p style="font-size:12.5px;opacity:.9;line-height:1.7;margin-top:6px">${COURSES.reduce((a,c)=>a+c.lessons.length,0)} 节课 · 每节「读完 + 答对一道题」才算真正学完</p></div>`
+ +COURSES.map((c,ci)=>{const doneN=c.lessons.filter((_,li)=>S.lessons[ci+'-'+li]).length;
+  return `<div class="lc-card">
+   <div class="lc-head"><span class="lc-ic" style="background:${c.bg};color:#fff">${c.i}</span>
+    <div style="flex:1;min-width:0"><b>${c.title}</b><span>${c.d} · ${doneN}/${c.lessons.length} 已学</span></div></div>
+   ${c.lessons.map((l,li)=>{const done=S.lessons[ci+'-'+li];
+    return `<button class="lesson${done?' done':''}" onclick="openLesson(${ci},${li})"><span class="ls-play">${done?'✓':'▶'}</span><span>${l.t}</span><small>${done?'已学':l.m+' 分钟'}</small></button>`}).join('')}
+  </div>`}).join('');
+ if(AG())enterStagger('#learnBody > *',{duration:.4,stagger:.06});}
+function openLesson(ci,li){const c=COURSES[ci],l=c.lessons[li];
+ $('lessonTopT').textContent=c.title;
+ $('lessonBody').innerHTML=`<div style="padding-top:4px">
+  <div class="ls-title">${l.t}</div>
+  <div class="ls-meta">${l.m} 分钟 · ${c.title} · 心桥方法论</div>
+  <div class="lesson-art">${l.body.map(p=>`<p>${p}</p>`).join('')}${l.kp?`<div class="kp">${l.kp}</div>`:''}</div>
+  <div class="ls-quiz"><b>随堂检测 · ${l.quiz.q}</b>
+   <div id="quizOpts">${l.quiz.opts.map((o,i)=>`<button class="opt" onclick="answerQuiz(${ci},${li},${i})">${o}</button>`).join('')}</div>
+   <div id="quizWhy"></div><div id="quizDone"></div></div>
+  <div style="height:16px"></div></div>`;
+ const el=$('sub-lesson');$('lessonBody').scrollTop=0;
+ if(AG()){gsap.to(el,{x:0,duration:.44,ease:'power3.out'});
+  enterStagger('#lessonBody > div > *',{duration:.4,stagger:.05,delay:.12});}
+ else el.classList.add('in');
+ if(S.lessons[ci+'-'+li]){
+  document.querySelectorAll('#quizOpts .opt').forEach((o,j)=>{if(j===l.quiz.a)o.classList.add('correct')});
+  $('quizWhy').innerHTML=`<div class="quiz-why">💡 ${esc(l.quiz.why)}</div>`;
+  $('quizDone').innerHTML=`<button class="btn btn-g btn-block" style="margin-top:6px" onclick="closeSub('lesson')">已完成本课 · 返回</button>`;}}
+function answerQuiz(ci,li,i){const l=COURSES[ci].lessons[li];
+ const opts=document.querySelectorAll('#quizOpts .opt');
+ if(i===l.quiz.a){
+  opts.forEach((o,j)=>{o.classList.remove('sel','wrong');if(j===i)o.classList.add('correct')});
+  $('quizWhy').innerHTML=`<div class="quiz-why">💡 ${esc(l.quiz.why)}</div>`;
+  if(!S.lessons[ci+'-'+li]){S.lessons[ci+'-'+li]=1;S.lessonsDone++;save();renderBadges();
+   toast('本课完成 · 「思考者」徽章已点亮');}
+  $('quizDone').innerHTML=`<button class="btn btn-p btn-block" style="margin-top:6px" onclick="closeSub('lesson')">完成本课 ✓ 返回学习中心</button>`;
+  renderLearn();renderCourses();
+  if(AG())gsap.fromTo('#quizDone .btn',{scale:.94},{scale:1,duration:.4,ease:'back.out(2)'});
+ }else{
+  opts.forEach((o,j)=>{o.classList.remove('correct');if(j===i)o.classList.add('wrong');else o.classList.remove('sel')});
+  $('quizWhy').innerHTML=`<div class="quiz-why">还差一点——再读一遍正文里的线索，重新选一次。</div>`;
+  if(AG())gsap.fromTo(opts[i],{x:-7},{x:0,duration:.4,ease:'elastic.out(1.6,.4)'});}}
+
+/* ---------- 成长追踪 ---------- */
+function chartSVG(){const K=S.trackKid,M=S.trackMe;
+ const W=320,H=140,pl=10,pr=8,pt=16,pb=22;
+ const x=i=>pl+i*(W-pl-pr)/Math.max(1,K.length-1);
+ const y=v=>{const vv=Math.min(5,Math.max(1,v));return pt+(5-vv)/4*(H-pt-pb)};
+ let s=`<svg viewBox="0 0 ${W} ${H}" width="100%" style="margin-top:12px">`;
+ [1,3,5].forEach(v=>{s+=`<line x1="${pl}" y1="${y(v)}" x2="${W-pr}" y2="${y(v)}" stroke="#EFEFEF" stroke-dasharray="3 4"/><text x="${pl}" y="${y(v)-4}" font-size="8" fill="#BBBBBE">${v}</text>`});
+ const line=(arr,col)=>`<polyline points="${arr.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}" fill="none" stroke="${col}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`
+  +arr.map((v,i)=>`<circle cx="${x(i)}" cy="${y(v)}" r="3.4" fill="#fff" stroke="${col}" stroke-width="2.4"/>`).join('');
+ s+=line(K,'#FF2442')+line(M,'#111111');
+ K.forEach((_,i)=>{s+=`<text x="${x(i)}" y="${H-5}" font-size="8.5" fill="#BBBBBE" text-anchor="middle">W${i+1}</text>`});
+ return s+'</svg>';}
+function historyRows(){let rows='';
+ for(let i=S.trackKid.length-1;i>=0&&i>S.trackKid.length-9;i--){
+  const att=S.trackAtt[i]||'—';
+  const pillBg=att==='已复学'?'var(--green-soft)':(att==='部分出勤'?'var(--orange-soft)':'#F2F2F4');
+  const pillFg=att==='已复学'?'var(--green)':(att==='部分出勤'?'#D9740A':'var(--ink2)');
+  rows+=`<div class="trk-row"><b>第${i+1}周</b><span class="pill" style="background:${pillBg};color:${pillFg}">${att}</span><span>孩子 ${S.trackKid[i]}/5</span><span style="margin-left:auto">家长 ${S.trackMe[i]}/5</span></div>`
+   +(S.trackNotes[i]?`<div style="font-size:11.5px;color:var(--muted);padding:0 2px 10px;line-height:1.6;border-bottom:1px solid var(--line)">「${esc(S.trackNotes[i])}」</div>`:'');}
+ return rows||'<div class="trk-row">暂无记录</div>';}
+function renderTrackPage(){const n=S.trackKid.length-1;
+ const kid=S.trackKid[n],me=S.trackMe[n],att=S.trackAtt[n],note=S.trackNotes[n]||'';
+ const ATTS=['未返校','部分出勤','已复学'];
+ $('trackBody').innerHTML=`
+ <div class="chart-box"><b style="font-size:15px">孩子 & 家长状态曲线</b>
+  <div class="legend"><span><i style="background:#FF2442"></i>孩子</span><span><i style="background:#111111"></i>家长</span><span style="margin-left:auto">当前第 ${n+1} 周</span></div>
+  ${chartSVG()}
+  <p style="font-size:12px;color:var(--muted);line-height:1.7;margin-top:8px">1 = 低谷 · 5 = 在线。别追求直线上升，偶尔回落也很正常。</p></div>
+ <div class="card" style="padding:18px;margin-bottom:14px"><b style="font-size:15px">记录本周（第 ${n+1} 周）</b>
+  <div class="fg" style="margin-top:14px"><label>孩子返校情况</label>
+   <div class="seg" id="attSeg">${ATTS.map(a=>`<button class="${a===att?'on':''}" onclick="segAtt('${a}')">${a}</button>`).join('')}</div></div>
+  <div class="fg"><label>孩子状态</label>
+   <div class="range-row"><input type="range" min="1" max="5" step="1" value="${kid}" oninput="setKid(this.value)"><span class="range-val" id="kidVal">${kid}</span></div></div>
+  <div class="fg"><label>你自己的状态</label>
+   <div class="range-row"><input type="range" min="1" max="5" step="1" value="${me}" oninput="setMe(this.value)"><span class="range-val" id="meVal">${me}</span></div></div>
+  <div class="fg"><label>本周一句话</label>
+   <input class="input" id="trackNote" value="${esc(note)}" maxlength="50" placeholder="例如：她第一次主动出来吃饭了" oninput="setNote(this.value)"></div>
+  <button class="btn btn-p btn-block" onclick="saveTrack()">保存本周记录</button>
+  <button class="btn btn-g btn-block" style="margin-top:10px" onclick="nextWeek()">开启第 ${n+2} 周</button></div>
+ <div class="card" style="padding:16px 18px"><b style="font-size:14.5px">历史轨迹</b>${historyRows()}</div>`;
+ if(AG()){enterStagger('#trackBody > *',{duration:.5,stagger:.07});
+  const cs=document.querySelectorAll('#trackBody circle');
+  if(cs.length)gsap.fromTo(cs,{scale:0,transformOrigin:'center'},{scale:1,duration:.4,stagger:.03,delay:.25,ease:'back.out(2)'});}}
+function segAtt(v){const n=S.trackAtt.length-1;S.trackAtt[n]=v;save();
+ document.querySelectorAll('#attSeg button').forEach(b=>b.classList.toggle('on',b.textContent===v));}
+function setKid(v){const n=S.trackKid.length-1;S.trackKid[n]=+v;const e=$('kidVal');if(e)e.textContent=v;save();}
+function setMe(v){const n=S.trackMe.length-1;S.trackMe[n]=+v;const e=$('meVal');if(e)e.textContent=v;save();}
+function setNote(v){const n=S.trackNotes.length-1;S.trackNotes[n]=v;save();}
+function saveTrack(){save();toast('已保存 · 这一周的你，也在努力');renderTrackPage();}
+function nextWeek(){S.trackKid.push(3);S.trackMe.push(3);S.trackAtt.push('未返校');S.trackNotes.push('');
+ save();renderTrackPage();toast('新篇章 · 第 '+S.trackKid.length+' 周开始了');}
+
+/* ---------- 觉察日记 ---------- */
+function saveDiary(){const moods=[...document.querySelectorAll('#shMoods .chip.on')].map(c=>c.dataset.m);
+ const ev=$('shEvent').value.trim(), see=$('shSee').value.trim();
+ if(!ev&&!see){toast('写点什么再保存');return}
+ S.diary.push({ts:Date.now(),date:fmtNow(),moods,ev,see});
+ save();closeSheet();
+ renderDiaryList();renderBadges();renderMe();
+ toast('已存入觉察日记');}
+function renderDiaryList(){const el=$('diaryListBody');
+ if(!S.diary.length){el.innerHTML=`<div class="card empty"><div style="font-size:40px">📔</div><h4>还没有觉察日记</h4><p>记录不是发泄，是回放。写下的那一刻，你已经开始看清。</p><button class="btn btn-p" onclick="openSheet('diary')">写第一篇 →</button></div>`;return}
+ el.innerHTML=S.diary.map((d,i)=>({d,i})).reverse().map(({d,i})=>`
+ <div class="diary-item">
+  <div class="di-top"><span class="di-date">${esc(d.date)}</span><button class="del" onclick="deleteDiary(${i})">删除</button></div>
+  ${(d.moods&&d.moods.length)?`<div class="di-moods">${d.moods.map(m=>`<span class="pill" style="background:#F8F8FA"><span class="mood-dot" style="background:${moodColor(m)}"></span>${m}</span>`).join('')}</div>`:''}
+  ${d.ev?`<p>${esc(d.ev)}</p>`:''}
+  ${d.see?`<div class="di-see">我看见：${esc(d.see)}</div>`:''}
+ </div>`).join('');
+ if(AG())enterStagger('#diaryListBody > *',{duration:.4,stagger:.05});}
+function deleteDiary(i){S.diary.splice(i,1);save();
+ renderDiaryList();renderMe();renderBadges();
+ toast('已删除');}
+
+/* ---------- 我的 ---------- */
+function renderBadges(){const el=$('badgeGrid');if(!el)return;
+ el.innerHTML=BADGES.map(b=>{let got=false;try{got=!!b.ck()}catch(e){}
+  return `<div class="badge${got?' got':''}" title="${b.w}"><span class="b-ic">${b.i}</span><span>${b.n}</span></div>`}).join('');}
+function renderMe(){
+ $('meAvatar').textContent=(S.nick||'同')[0];
+ $('meName').textContent=S.nick;
+ $('meMeta').textContent='加入第 '+daysJoin()+' 天 · '+(S.type?('孩子画像：'+S.type):'心桥同行中');
+ const planAllDone=(()=>{try{return [0,1,2,3].every(w=>weekTasks(w).every((_,i)=>S.plan.done[w]&&S.plan.done[w][i]))}catch(e){return false}})();
+ const stages=[['搭桥',true],['稳住',S.report>0],['回看',S.plan.active],['行动',S.checks>=7],['巩固',S.checks>=14],['归岸',planAllDone]];
+ $('bridgeBox').innerHTML=stages.map((st,i)=>`<div class="br-s${st[1]?' on':''}"><div class="br-dot">${st[1]?'✓':i+1}</div><div class="br-lb">${st[0]}</div></div>`).join('');
+ let gotN=0;BADGES.forEach(b=>{try{if(b.ck())gotN++}catch(e){}});
+ countUp('stChecks',S.checks);countUp('stDiary',S.diary.length);countUp('stPost',S.myPosts.length);countUp('stBadge',gotN);
+ $('meMenu').innerHTML=`
+  <button class="m-row" onclick="openSub('report')"><span class="m-ic" style="background:#FFE3E8">🧭</span>我的测评报告<span class="m-val">${S.report?esc(S.type)+' · '+sevMeta().label:'未完成'}</span><em>›</em></button>
+  <button class="m-row" onclick="openSub('tracking')"><span class="m-ic" style="background:#E8F0FE">📈</span>成长追踪曲线<span class="m-val">第 ${S.trackKid.length} 周</span><em>›</em></button>
+  <button class="m-row" onclick="openSub('diarylist')"><span class="m-ic" style="background:#EFE9FF">📔</span>我的觉察日记<span class="m-val">${S.diary.length} 篇</span><em>›</em></button>
+  <button class="m-row" onclick="openSub('settings')"><span class="m-ic" style="background:#FFF3E0">⚙️</span>设置<em>›</em></button>
+  <button class="m-row" onclick="openSub('sos')"><span class="m-ic" style="background:#FFE3E8">🆘</span>紧急支持<span class="m-val" style="color:var(--red)">12356</span><em>›</em></button>`;
+ renderBadges();}
+
+/* ---------- 设置 ---------- */
+function renderSettings(){$('setBody').innerHTML=`
+ <div class="set-t">同行者资料</div>
+ <div class="card menu" style="margin:0">
+  <div class="m-row" style="cursor:default"><span class="m-ic" style="background:#E8F8EE">✎</span>昵称
+   <input class="input" id="setNick" style="margin-left:auto;width:150px;text-align:right" value="${esc(S.nick)}" maxlength="12"></div>
+  <button class="m-row" onclick="saveNick()"><span class="m-ic" style="background:#FFF3E0">✓</span>保存昵称<em>›</em></button></div>
+ <div class="set-t">每日提醒</div>
+ <div class="card menu" style="margin:0">
+  <div class="m-row" style="cursor:default"><span class="m-ic" style="background:#E8F0FE">⏰</span>晚间复盘提醒
+   <input type="time" class="input" id="setRemind" style="margin-left:auto;width:120px" value="${esc(S.settings.reminder||'21:00')}"></div>
+  <button class="m-row" onclick="saveReminder()"><span class="m-ic" style="background:#FFF3E0">✓</span>保存提醒时间<em>›</em></button></div>
+ <div class="set-t">数据</div>
+ <div class="card menu" style="margin:0">
+  <button class="m-row" onclick="exportData()"><span class="m-ic" style="background:#E8F8EE">⬇️</span>导出成长档案（JSON）<em>›</em></button>
+  <button class="m-row" id="btnClear" onclick="clearData(this)"><span class="m-ic" style="background:#FFE3E8">🗑</span>清空全部数据<em>›</em></button></div>
+ <div class="set-t">关于</div>
+ <div class="dc" style="margin:0 0 10px"><b>心桥 v3.0</b>　基于公开的厌学干预方法论整理，供家庭自我觉察与学习参考，不能替代专业心理咨询。你的全部数据仅保存在本机浏览器，不上传任何服务器。</div>`;
+ if(AG())enterStagger('#setBody > *',{duration:.35,stagger:.05});}
+function saveNick(){const v=$('setNick').value.trim()||'同行者';
+ S.nick=v;save();tick();renderMe();
+ toast('昵称已更新 · 你好，'+v);}
+function saveReminder(){const v=$('setRemind').value||'21:00';
+ S.settings.reminder=v;save();
+ toast('已保存 · 每晚 '+v+' 提醒你回来看看');}
+function exportData(){try{
+ const blob=new Blob([JSON.stringify(S,null,2)],{type:'application/json'});
+ const a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='心桥-成长档案-'+new Date().toISOString().slice(0,10)+'.json';
+ document.body.appendChild(a);a.click();a.remove();
+ setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+ toast('成长档案已导出');}catch(e){toast('导出失败，请再试一次')}}
+function clearData(btn){if(!btn._arm){btn._arm=true;
+  btn.innerHTML='<span class="m-ic" style="background:#FFE3E8">⚠️</span><b style="color:var(--red)">再点一次确认清空（不可恢复）</b>';
+  setTimeout(()=>{btn._arm=false;renderSettings();},2600);return}
+ store.clear();S=defaultState();save();
+ $('bellDot').style.display='block';
+ tick();renderQuotes();renderCourses();renderToday();renderTags();renderFeed();renderMe();
+ closeSub('settings');go('home');
+ toast('已清空 · 从心开始，重新出发');}
+
+/* ---------- 紧急支持 ---------- */
+function renderSos(){$('sosBody').innerHTML=`
+ <div class="sos-hero"><h3>先深呼吸，你不是一个人</h3>
+  <p>当孩子出现极端信号时，方法都不重要，安全才是唯一重要的事。这页可以随时打开、反复用。</p></div>
+ <a class="sos-call" href="tel:12356">☎️ 拨打 12356 心理援助热线</a>
+ <div class="ground"><b>情绪上头时 ·「5-4-3-2-1」接地练习</b>
+  <div class="g-li"><i>5</i><span>说出你现在<b>看到的 5 样</b>东西（灯、窗帘、杯子……）</span></div>
+  <div class="g-li"><i>4</i><span>伸手<b>触摸 4 样</b>身边的东西，说出它们的触感</span></div>
+  <div class="g-li"><i>3</i><span>安静几秒，听出<b>3 种声音</b>（空调、鸟叫、呼吸……）</span></div>
+  <div class="g-li"><i>2</i><span>分辨出<b>2 种气味</b>，哪怕很淡</span></div>
+  <div class="g-li"><i>1</i><span>做 <b>1 次缓慢深呼吸</b>，肩膀落下来</span></div></div>
+ <div class="card" style="padding:18px;margin-bottom:14px">
+  <b style="font-size:14.5px">或者，先做一组呼吸练习</b>
+  <p style="font-size:12.5px;color:var(--muted);line-height:1.7;margin-top:4px">90 秒，先把身体的警报降下来，再决定下一步。</p>
+  <button class="btn btn-p btn-block" style="margin-top:12px" onclick="openBreath()">开始 7-11 呼吸练习</button></div>
+ <div class="dc">若孩子出现自伤、伤人风险，请立即拨打 <b>12356</b> 或 120 / 110，并联系当地精神卫生中心。开口求助不是失败，是力量。</div>`;
+ if(AG())enterStagger('#sosBody > *',{duration:.4,stagger:.07});}
+
+/* =====================================================
+   GSAP 接管 + 启动
+   ===================================================== */
+if(AG()){
+ document.querySelectorAll('#sheet,#backdrop,.subpage').forEach(el=>el.style.transition='none');
+ gsap.set('#sheet',{y:'102%'});
+ gsap.set('#backdrop',{opacity:0});
+ gsap.set('.subpage',{x:'100%'});
+ gsap.set('#toast',{opacity:0});
+}
+$('bellDot').style.display=S.notifyRead?'none':'block';
+tick();renderQuotes();renderCourses();renderToday();renderTags();renderFeed();renderMe();
+if(AG()){
+ enterStagger('#scr-home > *',{duration:.5,stagger:.08});
+ gsap.fromTo('.hi-bell',{scale:0},{scale:1,duration:.5,delay:.4,ease:'back.out(2.5)'});
+}
+</script>
+</body>
+</html>
